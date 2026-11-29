@@ -1,0 +1,121 @@
+{
+  "cfg": {
+    "method": "finetune",
+    "dataset": "split_cifar10",
+    "seed": 0,
+    "out_dir": "results",
+    "epochs": 1,
+    "batch_size": 100,
+    "lr": 0.003,
+    "hidden": 512,
+    "encoder_lr_scale": 0.0,
+    "buffer_size": 500,
+    "replay_batch": 50,
+    "sleep_steps": 400,
+    "sleep_lr": 0.005,
+    "sleep_batch": 128,
+    "sleep_mode": "full",
+    "score_lambda": 0.5,
+    "score_mu": 0.0,
+    "score_tau": 1.0,
+    "score_eps": 0.1,
+    "score_scope": "task",
+    "score_beta": 0.3,
+    "score_task_tau": 1.0,
+    "score_mode": "both",
+    "cpu": false,
+    "tag": "smoke"
+  },
+  "acc_matrix": [
+    [
+      0.7995,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.679,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.5,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.5,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.667
+    ]
+  ],
+  "metrics": {
+    "acc": 0.1334,
+    "bwt": -0.6196,
+    "forgetting": 0.6196,
+    "plasticity": 0.6291
+  },
+  "phases": [
+    {
+      "task": 0,
+      "wake": {
+        "flops": 478064640000,
+        "wall_s": 8.129
+      },
+      "sleep": null
+    },
+    {
+      "task": 1,
+      "wake": {
+        "flops": 478064640000,
+        "wall_s": 7.439
+      },
+      "sleep": null
+    },
+    {
+      "task": 2,
+      "wake": {
+        "flops": 478064640000,
+        "wall_s": 8.333
+      },
+      "sleep": null
+    },
+    {
+      "task": 3,
+      "wake": {
+        "flops": 478064640000,
+        "wall_s": 7.978
+      },
+      "sleep": null
+    },
+    {
+      "task": 4,
+      "wake": {
+        "flops": 478064640000,
+        "wall_s": 7.591
+      },
+      "sleep": null
+    }
+  ],
+  "buffer_bytes": 0,
+  "model_params": 2384842,
+  "total_flops": 2390323200000,
+  "peak_rss_mb": 791.3,
+  "peak_cuda_mb": 0.0,
+  "device": "cpu",
+  "method_extras": {}
+}

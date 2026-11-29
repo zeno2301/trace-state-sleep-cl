@@ -1,0 +1,209 @@
+{
+  "cfg": {
+    "method": "bts",
+    "dataset": "split_mnist",
+    "seed": 2,
+    "out_dir": "results",
+    "epochs": 2,
+    "batch_size": 100,
+    "lr": 0.007,
+    "hidden": 256,
+    "encoder_lr_scale": 0.0,
+    "buffer_size": 500,
+    "replay_batch": 50,
+    "sleep_steps": 400,
+    "sleep_lr": 0.005,
+    "sleep_batch": 128,
+    "sleep_mode": "full",
+    "score_lambda": 0.5,
+    "score_mu": 0.5,
+    "score_tau": 3.0,
+    "score_eps": 0.1,
+    "score_scope": "task",
+    "score_beta": 0.3,
+    "score_task_tau": 1.0,
+    "score_mode": "both",
+    "cpu": false,
+    "tag": "h3p_0p007_2"
+  },
+  "acc_matrix": [
+    [
+      0.9991,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.973,
+      0.9133,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.9702,
+      0.8531,
+      0.7935,
+      0.0,
+      0.0
+    ],
+    [
+      0.9688,
+      0.7909,
+      0.3789,
+      0.6052,
+      0.0
+    ],
+    [
+      0.9697,
+      0.6557,
+      0.2252,
+      0.1793,
+      0.5734
+    ]
+  ],
+  "metrics": {
+    "acc": 0.5207,
+    "bwt": -0.3203,
+    "forgetting": 0.3203,
+    "plasticity": 0.7769
+  },
+  "phases": [
+    {
+      "task": 0,
+      "wake": {
+        "flops": 56308008960,
+        "wall_s": 3.375
+      },
+      "sleep": {
+        "flops": 82123776000,
+        "wall_s": 0.842
+      }
+    },
+    {
+      "task": 1,
+      "wake": {
+        "flops": 53756430336,
+        "wall_s": 3.109
+      },
+      "sleep": {
+        "flops": 82320384000,
+        "wall_s": 0.811
+      }
+    },
+    {
+      "task": 2,
+      "wake": {
+        "flops": 50097395712,
+        "wall_s": 2.786
+      },
+      "sleep": {
+        "flops": 82320384000,
+        "wall_s": 0.809
+      }
+    },
+    {
+      "task": 3,
+      "wake": {
+        "flops": 54172833792,
+        "wall_s": 3.081
+      },
+      "sleep": {
+        "flops": 82320384000,
+        "wall_s": 0.814
+      }
+    },
+    {
+      "task": 4,
+      "wake": {
+        "flops": 52476211200,
+        "wall_s": 3.075
+      },
+      "sleep": {
+        "flops": 82320384000,
+        "wall_s": 0.814
+      }
+    }
+  ],
+  "buffer_bytes": 139024,
+  "model_params": 269322,
+  "total_flops": 678216192000,
+  "peak_rss_mb": 401.3,
+  "peak_cuda_mb": 0.0,
+  "device": "cpu",
+  "method_extras": {
+    "trace": [
+      {
+        "task": 0,
+        "n_old": 0,
+        "n_fresh": 500,
+        "fresh_loss_mean": 0.0026
+      },
+      {
+        "task": 1,
+        "n_old": 252,
+        "n_fresh": 248,
+        "old_loss_mean": 14.5413,
+        "old_loss_std": 5.256,
+        "old_sat10": 0.7778,
+        "old_sat3": 1.0,
+        "old_snr": 0.3615,
+        "damage_mean": 14.5411,
+        "damage_std": 5.2562,
+        "damage_snr": 0.3615,
+        "fresh_loss_mean": 0.1617
+      },
+      {
+        "task": 2,
+        "n_old": 347,
+        "n_fresh": 153,
+        "old_loss_mean": 15.4062,
+        "old_loss_std": 5.6244,
+        "old_sat10": 0.7464,
+        "old_sat3": 1.0,
+        "old_snr": 0.3651,
+        "damage_mean": 15.2783,
+        "damage_std": 5.6491,
+        "damage_snr": 0.3697,
+        "fresh_loss_mean": 0.1725
+      },
+      {
+        "task": 3,
+        "n_old": 382,
+        "n_fresh": 118,
+        "old_loss_mean": 14.3781,
+        "old_loss_std": 4.2899,
+        "old_sat10": 0.8325,
+        "old_sat3": 1.0,
+        "old_snr": 0.2984,
+        "damage_mean": 13.9409,
+        "damage_std": 4.365,
+        "damage_snr": 0.3131,
+        "fresh_loss_mean": 0.0553
+      },
+      {
+        "task": 4,
+        "n_old": 405,
+        "n_fresh": 95,
+        "old_loss_mean": 12.6108,
+        "old_loss_std": 3.4247,
+        "old_sat10": 0.7753,
+        "old_sat3": 1.0,
+        "old_snr": 0.2716,
+        "damage_mean": 11.6833,
+        "damage_std": 3.6041,
+        "damage_snr": 0.3085,
+        "fresh_loss_mean": 0.1374
+      }
+    ],
+    "score_mean": 0.0,
+    "score_std": 2.2913,
+    "loss_mean": 10.2408,
+    "damage_mean": 9.4896,
+    "entropy_mean": 0.342,
+    "prob_max": 0.00872,
+    "prob_entropy": 6.104,
+    "scope": "task"
+  }
+}

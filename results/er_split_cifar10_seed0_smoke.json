@@ -1,0 +1,121 @@
+{
+  "cfg": {
+    "method": "er",
+    "dataset": "split_cifar10",
+    "seed": 0,
+    "out_dir": "results",
+    "epochs": 1,
+    "batch_size": 100,
+    "lr": 0.003,
+    "hidden": 512,
+    "encoder_lr_scale": 0.0,
+    "buffer_size": 500,
+    "replay_batch": 50,
+    "sleep_steps": 400,
+    "sleep_lr": 0.005,
+    "sleep_batch": 128,
+    "sleep_mode": "full",
+    "score_lambda": 0.5,
+    "score_mu": 0.0,
+    "score_tau": 1.0,
+    "score_eps": 0.1,
+    "score_scope": "task",
+    "score_beta": 0.3,
+    "score_task_tau": 1.0,
+    "score_mode": "both",
+    "cpu": false,
+    "tag": "smoke"
+  },
+  "acc_matrix": [
+    [
+      0.8525,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.5735,
+      0.6805,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.62,
+      0.001,
+      0.6995,
+      0.0,
+      0.0
+    ],
+    [
+      0.6105,
+      0.013,
+      0.068,
+      0.815,
+      0.0
+    ],
+    [
+      0.0775,
+      0.117,
+      0.3315,
+      0.419,
+      0.8245
+    ]
+  ],
+  "metrics": {
+    "acc": 0.3539,
+    "bwt": -0.5256,
+    "forgetting": 0.5256,
+    "plasticity": 0.7744
+  },
+  "phases": [
+    {
+      "task": 0,
+      "wake": {
+        "flops": 717096960000,
+        "wall_s": 13.197
+      },
+      "sleep": null
+    },
+    {
+      "task": 1,
+      "wake": {
+        "flops": 717096960000,
+        "wall_s": 13.57
+      },
+      "sleep": null
+    },
+    {
+      "task": 2,
+      "wake": {
+        "flops": 717096960000,
+        "wall_s": 12.18
+      },
+      "sleep": null
+    },
+    {
+      "task": 3,
+      "wake": {
+        "flops": 717096960000,
+        "wall_s": 14.031
+      },
+      "sleep": null
+    },
+    {
+      "task": 4,
+      "wake": {
+        "flops": 717096960000,
+        "wall_s": 13.658
+      },
+      "sleep": null
+    }
+  ],
+  "buffer_bytes": 3076000,
+  "model_params": 2384842,
+  "total_flops": 3585484800000,
+  "peak_rss_mb": 766.0,
+  "peak_cuda_mb": 0.0,
+  "device": "cpu",
+  "method_extras": {}
+}

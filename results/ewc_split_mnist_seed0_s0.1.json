@@ -1,0 +1,129 @@
+{
+  "cfg": {
+    "method": "ewc",
+    "ewc_lambda": 0.1,
+    "der_alpha": 0.5,
+    "der_beta": 0.5,
+    "dataset": "split_mnist",
+    "seed": 0,
+    "out_dir": "results",
+    "epochs": 2,
+    "batch_size": 100,
+    "lr": 0.01,
+    "hidden": 256,
+    "encoder_lr_scale": 0.0,
+    "wake_replay": false,
+    "wake_replay_batch": 50,
+    "buffer_size": 500,
+    "replay_batch": 50,
+    "sleep_steps": 1600,
+    "sleep_lr": 0.005,
+    "sleep_batch": 128,
+    "sleep_mode": "full",
+    "score_lambda": 0.5,
+    "score_mu": 0.0,
+    "score_tau": 1.0,
+    "score_eps": 0.1,
+    "score_scope": "task",
+    "score_beta": 0.3,
+    "score_task_tau": 1.0,
+    "score_mode": "both",
+    "cpu": false,
+    "tag": "s0.1"
+  },
+  "acc_matrix": [
+    [
+      0.9995,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.9794,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.9904,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.996,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.9773
+    ]
+  ],
+  "metrics": {
+    "acc": 0.1955,
+    "bwt": -0.9913,
+    "forgetting": 0.9913,
+    "plasticity": 0.9885
+  },
+  "phases": [
+    {
+      "task": 0,
+      "wake": {
+        "flops": 56980224000,
+        "wall_s": 3.297
+      },
+      "sleep": null
+    },
+    {
+      "task": 1,
+      "wake": {
+        "flops": 55122278400,
+        "wall_s": 3.577
+      },
+      "sleep": null
+    },
+    {
+      "task": 2,
+      "wake": {
+        "flops": 52457932800,
+        "wall_s": 3.331
+      },
+      "sleep": null
+    },
+    {
+      "task": 3,
+      "wake": {
+        "flops": 55425484800,
+        "wall_s": 3.725
+      },
+      "sleep": null
+    },
+    {
+      "task": 4,
+      "wake": {
+        "flops": 54190080000,
+        "wall_s": 3.635
+      },
+      "sleep": null
+    }
+  ],
+  "buffer_bytes": 0,
+  "model_params": 269322,
+  "total_flops": 274176000000,
+  "peak_rss_mb": 402.4,
+  "peak_cuda_mb": 0.0,
+  "device": "cpu",
+  "method_extras": {
+    "ewc_lambda": 0.1,
+    "fisher_tasks": true
+  }
+}

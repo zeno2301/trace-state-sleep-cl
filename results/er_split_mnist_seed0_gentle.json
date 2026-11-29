@@ -1,0 +1,121 @@
+{
+  "cfg": {
+    "method": "er",
+    "dataset": "split_mnist",
+    "seed": 0,
+    "out_dir": "results",
+    "epochs": 2,
+    "batch_size": 100,
+    "lr": 0.003,
+    "hidden": 256,
+    "encoder_lr_scale": 0.0,
+    "buffer_size": 500,
+    "replay_batch": 50,
+    "sleep_steps": 1600,
+    "sleep_lr": 0.005,
+    "sleep_batch": 128,
+    "sleep_mode": "full",
+    "score_lambda": 0.5,
+    "score_mu": 0.0,
+    "score_tau": 1.0,
+    "score_eps": 0.1,
+    "score_scope": "task",
+    "score_beta": 0.3,
+    "score_task_tau": 1.0,
+    "score_mode": "both",
+    "cpu": false,
+    "tag": "gentle"
+  },
+  "acc_matrix": [
+    [
+      0.9986,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.9688,
+      0.9667,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.9546,
+      0.7943,
+      0.9701,
+      0.0,
+      0.0
+    ],
+    [
+      0.9348,
+      0.7997,
+      0.8607,
+      0.9693,
+      0.0
+    ],
+    [
+      0.905,
+      0.7826,
+      0.714,
+      0.8233,
+      0.946
+    ]
+  ],
+  "metrics": {
+    "acc": 0.8342,
+    "bwt": -0.17,
+    "forgetting": 0.17,
+    "plasticity": 0.9701
+  },
+  "phases": [
+    {
+      "task": 0,
+      "wake": {
+        "flops": 61334784000,
+        "wall_s": 1.821
+      },
+      "sleep": null
+    },
+    {
+      "task": 1,
+      "wake": {
+        "flops": 58509158400,
+        "wall_s": 1.494
+      },
+      "sleep": null
+    },
+    {
+      "task": 2,
+      "wake": {
+        "flops": 54554572800,
+        "wall_s": 1.399
+      },
+      "sleep": null
+    },
+    {
+      "task": 3,
+      "wake": {
+        "flops": 58973644800,
+        "wall_s": 1.526
+      },
+      "sleep": null
+    },
+    {
+      "task": 4,
+      "wake": {
+        "flops": 57093120000,
+        "wall_s": 1.511
+      },
+      "sleep": null
+    }
+  ],
+  "buffer_bytes": 788000,
+  "model_params": 269322,
+  "total_flops": 290465280000,
+  "peak_rss_mb": 401.5,
+  "peak_cuda_mb": 0.0,
+  "device": "cpu",
+  "method_extras": {}
+}

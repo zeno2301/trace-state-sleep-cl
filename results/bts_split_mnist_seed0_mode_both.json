@@ -1,0 +1,142 @@
+{
+  "cfg": {
+    "method": "bts",
+    "dataset": "split_mnist",
+    "seed": 0,
+    "out_dir": "results",
+    "epochs": 2,
+    "batch_size": 100,
+    "lr": 0.01,
+    "hidden": 256,
+    "buffer_size": 500,
+    "replay_batch": 50,
+    "sleep_steps": 1600,
+    "sleep_lr": 0.005,
+    "sleep_batch": 128,
+    "sleep_mode": "full",
+    "score_lambda": 0.5,
+    "score_mu": 0.5,
+    "score_tau": 3.0,
+    "score_eps": 0.1,
+    "score_scope": "task",
+    "score_mode": "both",
+    "cpu": false,
+    "tag": "mode_both"
+  },
+  "acc_matrix": [
+    [
+      0.9991,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.9745,
+      0.9388,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.9716,
+      0.8536,
+      0.9045,
+      0.0,
+      0.0
+    ],
+    [
+      0.9641,
+      0.8355,
+      0.8458,
+      0.858,
+      0.0
+    ],
+    [
+      0.9513,
+      0.7478,
+      0.7407,
+      0.8303,
+      0.6889
+    ]
+  ],
+  "metrics": {
+    "acc": 0.7918,
+    "bwt": -0.1076,
+    "forgetting": 0.1076,
+    "plasticity": 0.8778
+  },
+  "phases": [
+    {
+      "task": 0,
+      "wake": {
+        "flops": 56103720960,
+        "wall_s": 1.913
+      },
+      "sleep": {
+        "flops": 327269376000,
+        "wall_s": 3.29
+      }
+    },
+    {
+      "task": 1,
+      "wake": {
+        "flops": 53552142336,
+        "wall_s": 1.651
+      },
+      "sleep": {
+        "flops": 327465984000,
+        "wall_s": 3.414
+      }
+    },
+    {
+      "task": 2,
+      "wake": {
+        "flops": 49893107712,
+        "wall_s": 1.455
+      },
+      "sleep": {
+        "flops": 327465984000,
+        "wall_s": 3.359
+      }
+    },
+    {
+      "task": 3,
+      "wake": {
+        "flops": 53968545792,
+        "wall_s": 1.751
+      },
+      "sleep": {
+        "flops": 327465984000,
+        "wall_s": 3.535
+      }
+    },
+    {
+      "task": 4,
+      "wake": {
+        "flops": 52271923200,
+        "wall_s": 1.678
+      },
+      "sleep": {
+        "flops": 327465984000,
+        "wall_s": 3.452
+      }
+    }
+  ],
+  "buffer_bytes": 139024,
+  "model_params": 269322,
+  "total_flops": 1902922752000,
+  "peak_rss_mb": 402.2,
+  "peak_cuda_mb": 0.0,
+  "device": "cpu",
+  "method_extras": {
+    "score_mean": -0.0,
+    "score_std": 2.258,
+    "loss_mean": 13.0126,
+    "damage_mean": 12.8737,
+    "entropy_mean": 0.1941,
+    "prob_max": 0.00635,
+    "prob_entropy": 6.162,
+    "scope": "task"
+  }
+}

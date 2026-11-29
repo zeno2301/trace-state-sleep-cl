@@ -1,0 +1,117 @@
+{
+  "cfg": {
+    "method": "er",
+    "dataset": "split_mnist",
+    "seed": 3,
+    "out_dir": "results",
+    "epochs": 2,
+    "batch_size": 100,
+    "lr": 0.01,
+    "hidden": 256,
+    "buffer_size": 500,
+    "replay_batch": 50,
+    "sleep_steps": 1600,
+    "sleep_lr": 0.005,
+    "sleep_batch": 128,
+    "sleep_mode": "full",
+    "score_lambda": 0.5,
+    "score_mu": 0.0,
+    "score_tau": 1.0,
+    "score_eps": 0.1,
+    "score_scope": "task",
+    "cpu": false,
+    "tag": ""
+  },
+  "acc_matrix": [
+    [
+      0.9995,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.9749,
+      0.9775,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.9697,
+      0.8741,
+      0.984,
+      0.0,
+      0.0
+    ],
+    [
+      0.9603,
+      0.8418,
+      0.8623,
+      0.9794,
+      0.0
+    ],
+    [
+      0.9433,
+      0.7919,
+      0.7481,
+      0.8832,
+      0.9692
+    ]
+  ],
+  "metrics": {
+    "acc": 0.8671,
+    "bwt": -0.1435,
+    "forgetting": 0.1435,
+    "plasticity": 0.9819
+  },
+  "phases": [
+    {
+      "task": 0,
+      "wake": {
+        "flops": 61334784000,
+        "wall_s": 1.902
+      },
+      "sleep": null
+    },
+    {
+      "task": 1,
+      "wake": {
+        "flops": 58509158400,
+        "wall_s": 1.756
+      },
+      "sleep": null
+    },
+    {
+      "task": 2,
+      "wake": {
+        "flops": 54554572800,
+        "wall_s": 1.625
+      },
+      "sleep": null
+    },
+    {
+      "task": 3,
+      "wake": {
+        "flops": 58973644800,
+        "wall_s": 1.771
+      },
+      "sleep": null
+    },
+    {
+      "task": 4,
+      "wake": {
+        "flops": 57093120000,
+        "wall_s": 1.755
+      },
+      "sleep": null
+    }
+  ],
+  "buffer_bytes": 788000,
+  "model_params": 269322,
+  "total_flops": 290465280000,
+  "peak_rss_mb": 401.4,
+  "peak_cuda_mb": 0.0,
+  "device": "cpu",
+  "method_extras": {}
+}

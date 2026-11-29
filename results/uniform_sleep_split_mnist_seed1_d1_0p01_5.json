@@ -1,0 +1,189 @@
+{
+  "cfg": {
+    "method": "uniform_sleep",
+    "dataset": "split_mnist",
+    "seed": 1,
+    "out_dir": "results",
+    "epochs": 5,
+    "batch_size": 100,
+    "lr": 0.01,
+    "hidden": 256,
+    "encoder_lr_scale": 0.0,
+    "buffer_size": 500,
+    "replay_batch": 50,
+    "sleep_steps": 400,
+    "sleep_lr": 0.005,
+    "sleep_batch": 128,
+    "sleep_mode": "full",
+    "score_lambda": 0.5,
+    "score_mu": 0.0,
+    "score_tau": 1.0,
+    "score_eps": 0.1,
+    "score_scope": "task",
+    "score_beta": 0.3,
+    "score_task_tau": 1.0,
+    "score_mode": "both",
+    "cpu": false,
+    "tag": "d1_0p01_5"
+  },
+  "acc_matrix": [
+    [
+      0.9995,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.9816,
+      0.9074,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.9735,
+      0.7933,
+      0.7791,
+      0.0,
+      0.0
+    ],
+    [
+      0.9636,
+      0.7209,
+      0.6798,
+      0.7941,
+      0.0
+    ],
+    [
+      0.9598,
+      0.548,
+      0.4514,
+      0.3414,
+      0.5058
+    ]
+  ],
+  "metrics": {
+    "acc": 0.5613,
+    "bwt": -0.2949,
+    "forgetting": 0.2949,
+    "plasticity": 0.7972
+  },
+  "phases": [
+    {
+      "task": 0,
+      "wake": {
+        "flops": 117586344960,
+        "wall_s": 7.619
+      },
+      "sleep": {
+        "flops": 81715200000,
+        "wall_s": 0.859
+      }
+    },
+    {
+      "task": 1,
+      "wake": {
+        "flops": 112247847936,
+        "wall_s": 7.07
+      },
+      "sleep": {
+        "flops": 81715200000,
+        "wall_s": 0.821
+      }
+    },
+    {
+      "task": 2,
+      "wake": {
+        "flops": 104592294912,
+        "wall_s": 6.151
+      },
+      "sleep": {
+        "flops": 81715200000,
+        "wall_s": 0.818
+      }
+    },
+    {
+      "task": 3,
+      "wake": {
+        "flops": 113119060992,
+        "wall_s": 6.503
+      },
+      "sleep": {
+        "flops": 81715200000,
+        "wall_s": 0.909
+      }
+    },
+    {
+      "task": 4,
+      "wake": {
+        "flops": 109569331200,
+        "wall_s": 6.449
+      },
+      "sleep": {
+        "flops": 81715200000,
+        "wall_s": 0.877
+      }
+    }
+  ],
+  "buffer_bytes": 139024,
+  "model_params": 269322,
+  "total_flops": 965690880000,
+  "peak_rss_mb": 401.4,
+  "peak_cuda_mb": 0.0,
+  "device": "cpu",
+  "method_extras": {
+    "trace": [
+      {
+        "task": 0,
+        "n_old": 0,
+        "n_fresh": 500,
+        "fresh_loss_mean": 0.0138
+      },
+      {
+        "task": 1,
+        "n_old": 256,
+        "n_fresh": 244,
+        "old_loss_mean": 17.5739,
+        "old_loss_std": 6.6901,
+        "old_sat10": 0.9336,
+        "old_sat3": 1.0,
+        "old_snr": 0.3807,
+        "fresh_loss_mean": 0.0919
+      },
+      {
+        "task": 2,
+        "n_old": 342,
+        "n_fresh": 158,
+        "old_loss_mean": 19.9267,
+        "old_loss_std": 7.6431,
+        "old_sat10": 0.8947,
+        "old_sat3": 1.0,
+        "old_snr": 0.3836,
+        "fresh_loss_mean": 0.0338
+      },
+      {
+        "task": 3,
+        "n_old": 365,
+        "n_fresh": 135,
+        "old_loss_mean": 18.378,
+        "old_loss_std": 6.8717,
+        "old_sat10": 0.8877,
+        "old_sat3": 1.0,
+        "old_snr": 0.3739,
+        "fresh_loss_mean": 0.0129
+      },
+      {
+        "task": 4,
+        "n_old": 392,
+        "n_fresh": 108,
+        "old_loss_mean": 16.0289,
+        "old_loss_std": 5.5535,
+        "old_sat10": 0.8622,
+        "old_sat3": 1.0,
+        "old_snr": 0.3465,
+        "fresh_loss_mean": 0.0823
+      }
+    ]
+  }
+}

@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""CLI entry point for the BTS (Budgeted Targeted Sleep) experiments."""
+from __future__ import annotations
+
+import argparse
+
+from src.runner import run_experiment
+
+
+def parse_args() -> argparse.Namespace:
+    p = argparse.ArgumentParser(description="Biomimetic sleep consolidation for CL")
+
+    # experiment
+    p.add_argument("--method", default="bts",
+                   choices=["finetune", "er", "ewc", "derpp", "uniform_sleep", "bts", "adaptive"])
+    p.add_argument("--ewc-lambda", type=float, default=1000.0)
+    p.add_argument("--der-alpha", type=float, default=0.5)
+    p.add_argument("--der-beta", type=float, default=0.5)
+    p.add_argument("--dataset", default="split_mnist",
+                   choices=["split_mnist", "permuted_mnist",
+                            "split_cifar10", "split_cifar100"])
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--out-dir", default="results")
+
+    # waking phase
+    p.add_argument("--epochs", type=int, default=3)
+    p.add_argument("--batch-size", type=int, default=100)
+    p.add_argument("--lr", type=float, default=0.01)
+    p.add_argument("--hidden", type=int, default=256)
+    p.add_argument("--encoder-lr-scale", type=float, default=0.0,
+                   help="0 = freeze encoder below replay layer (default); "
+                        ">0 = slow it instead (latent-aging tradeoff)")
+    p.add_argument("--wake-replay", action="store_true",
+                   help="interleave latent-replay steps during wake (Pellegrini-style); "
+                        "needed on hard benchmarks (split_cifar100)")
+    p.add_argument("--wake-replay-batch", type=int, default=50)
+    p.add_argument("--sleep-dark", type=float, default=0.0,
+                   help="dark-target weight in the sleep loss: CE + a*MSE(logits, stored)")
+    p.add_argument("--wake-dark", type=float, default=0.0,
+                   help="dark-target weight in the wake-replay step (DER++ on latents): "
+                        "(1-a)*CE + a*dark-loss")
+    p.add_argument("--dark-loss", default="mse", choices=["mse", "kl"],
+                   help="dark-target loss: raw-logit MSE (DER++ as published) or "
+                        "scale-normalized KL between predictive distributions")
+    p.add_argument("--freeze-encoder", action="store_true",
+                   help="DER++/ER variant: freeze below replay layer (mechanism test)")
+
+    # buffers
+    p.add_argument("--buffer-size", type=int, default=500,
+                   help="raw samples for ER / latents for sleep methods")
+    p.add_argument("--replay-batch", type=int, default=50,
+                   help="ER: replayed samples per fresh step")
+
+    # sleep phase
+    p.add_argument("--sleep-steps", type=int, default=1600,
+                   help="gradient steps in the sleep phase (the FLOPs budget)")
+    p.add_argument("--sleep-lr", type=float, default=0.005)
+    p.add_argument("--sleep-batch", type=int, default=128)
+    p.add_argument("--sleep-mode", default="full", choices=["full", "sample"],
+                   help="full = weighted full-batch gradient steps over the "
+                        "whole buffer (stable); sample = minibatch sampling")
+
+    # BTS scoring
+    p.add_argument("--score-lambda", type=float, default=0.5,
+                   help="weight of prediction-entropy term")
+    p.add_argument("--score-mu", type=float, default=0.0,
+                   help="weight of representational-drift term")
+    p.add_argument("--score-tau", type=float, default=1.0,
+                   help="temperature of the sleep sampling softmax")
+    p.add_argument("--score-eps", type=float, default=0.1,
+                   help="floor: 1-eps of the budget is targeted, eps is uniform "
+                        "('spontaneous background replay')")
+    p.add_argument("--score-scope", default="task",
+                   choices=["task", "uniform", "global"],
+                   help="task = hierarchical: budget across tasks by damage "
+                        "with uniform floor, targeted within task (default); "
+                        "uniform = strict equal share per task; global = pure "
+                        "risk-targeting over the whole buffer")
+    p.add_argument("--score-beta", type=float, default=0.3,
+                   help="task-level uniform floor (0=pure task targeting, "
+                        "1=strict interleaving)")
+    p.add_argument("--score-task-tau", type=float, default=1.0,
+                   help="temperature of the task-level share softmax")
+    p.add_argument("--score-mode", default="both", choices=["loss", "damage", "both"],
+                   help="health term: loss = current error; damage = error "
+                        "increase since last sleep; both = sum of z-scores")
+
+    # misc
+    p.add_argument("--cpu", action="store_true")
+    p.add_argument("--tag", default="",
+                   help="extra suffix for the results filename (e.g. scope name)")
+    return p.parse_args()
+
+
+if __name__ == "__main__":
+    cfg = parse_args()
+    run_experiment(cfg)

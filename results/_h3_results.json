@@ -1,0 +1,59 @@
+{
+  "adaptive_split_harsh": {
+    "mean": 0.6548
+  },
+  "adaptive_split_gentle": {
+    "mean": 0.7887
+  },
+  "adaptive_permuted": {
+    "mean": 0.6659
+  },
+  "ref": {
+    "split_harsh_uniform": 0.6521,
+    "split_harsh_bts": 0.5846,
+    "split_gentle_uniform": 0.7838,
+    "split_gentle_bts": 0.7848,
+    "perm_freeze": 0.6359,
+    "perm_slow": 0.7384
+  },
+  "prospective": {
+    "lr0.005_ep2": {
+      "sat10": 0.6371,
+      "prediction": "tie(|gain|<=0.01)",
+      "uniform": 0.7403,
+      "bts": 0.7603,
+      "gain": -0.02,
+      "correct": false
+    },
+    "lr0.007_ep2": {
+      "sat10": 0.7453,
+      "prediction": "tie(|gain|<=0.01)",
+      "uniform": 0.7401,
+      "bts": 0.5978,
+      "gain": 0.1423,
+      "correct": false
+    },
+    "lr0.01_ep3": {
+      "sat10": 0.8859,
+      "prediction": "uniform_wins(>+0.02)",
+      "uniform": 0.6378,
+      "bts": 0.2971,
+      "gain": 0.3407,
+      "correct": true
+    },
+    "lr0.02_ep2": {
+      "sat10": 0.9683,
+      "prediction": "uniform_wins(>+0.02)",
+      "uniform": 0.2427,
+      "bts": 0.2562,
+      "gain": -0.0135,
+      "correct": false
+    }
+  },
+  "prospective_score": "1/4",
+  "pooled": {
+    "n": 12,
+    "spearman_sat10": 0.252,
+    "spearman_lossmean": null
+  }
+}

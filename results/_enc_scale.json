@@ -1,0 +1,18 @@
+{
+  "uniform_sleep@enc0.0": {
+    "mean": 0.6359,
+    "sd": 0.0085
+  },
+  "bts@enc0.0": {
+    "mean": 0.6404,
+    "sd": 0.0073
+  },
+  "uniform_sleep@enc0.1": {
+    "mean": 0.7384,
+    "sd": 0.0323
+  },
+  "bts@enc0.1": {
+    "mean": 0.7163,
+    "sd": 0.0283
+  }
+}

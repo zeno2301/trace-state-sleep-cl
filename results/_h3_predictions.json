@@ -1,0 +1,46 @@
+{
+  "lr0.005_ep2": {
+    "sat10": 0.6371,
+    "loss_mean": 12.1903,
+    "prediction": "tie(|gain|<=0.01)",
+    "predicted_gain_positive": false,
+    "uniform_acc_probe": 0.7403,
+    "seeds": [
+      2,
+      3
+    ]
+  },
+  "lr0.007_ep2": {
+    "sat10": 0.7453,
+    "loss_mean": 14.3385,
+    "prediction": "tie(|gain|<=0.01)",
+    "predicted_gain_positive": false,
+    "uniform_acc_probe": 0.7401,
+    "seeds": [
+      2,
+      3
+    ]
+  },
+  "lr0.01_ep3": {
+    "sat10": 0.8859,
+    "loss_mean": 17.5318,
+    "prediction": "uniform_wins(>+0.02)",
+    "predicted_gain_positive": true,
+    "uniform_acc_probe": 0.6378,
+    "seeds": [
+      2,
+      3
+    ]
+  },
+  "lr0.02_ep2": {
+    "sat10": 0.9683,
+    "loss_mean": 24.0936,
+    "prediction": "uniform_wins(>+0.02)",
+    "predicted_gain_positive": true,
+    "uniform_acc_probe": 0.2427,
+    "seeds": [
+      2,
+      3
+    ]
+  }
+}
