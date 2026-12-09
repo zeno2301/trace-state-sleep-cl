@@ -12,13 +12,13 @@ def parse_args() -> argparse.Namespace:
 
     # experiment
     p.add_argument("--method", default="bts",
-                   choices=["finetune", "joint", "er", "ewc", "derpp", "derpp_joint", "uniform_sleep", "bts", "adaptive"])
+                   choices=["finetune", "joint", "er", "ewc", "derpp", "derpp_joint", "uniform_sleep", "bts", "adaptive", "ggc"])
     p.add_argument("--ewc-lambda", type=float, default=1000.0)
     p.add_argument("--der-alpha", type=float, default=0.5)
     p.add_argument("--der-beta", type=float, default=0.5)
     p.add_argument("--dataset", default="split_mnist",
                    choices=["split_mnist", "permuted_mnist",
-                            "split_cifar10", "split_cifar100"])
+                            "split_cifar10", "split_cifar100", "split_cifar100_coarse"])
     p.add_argument("--cifar100-png-root", default=None,
                    help="optional third-party CIFAR-100 image export with train/test class directories")
     p.add_argument("--cifar100-png-manifest", default=None,
@@ -105,6 +105,63 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--adaptive-theta", type=float, default=0.65)
     p.add_argument("--adaptive-floor", type=float, default=0.05)
 
+    # GGC (Generalization-Gated Memory Consolidation) controller
+    p.add_argument("--controller-val-fraction", type=float, default=0.0,
+                   help="share of each task's TRAINING data reserved for the "
+                        "memory controller's private validation set (utility "
+                        "estimation + rollback); disjoint from the eval set. "
+                        "0 = controller runs without a validation set (plain sleep)")
+    p.add_argument("--controller-val-cap", type=int, default=512,
+                   help="max controller-validation samples kept per task")
+    p.add_argument("--ggc-use-utility", type=int, default=1,
+                   help="1 = gate consolidation by estimated generalization "
+                        "utility; 0 = diagnostic collection only (uniform "
+                        "maintenance + event control + compression)")
+    p.add_argument("--gue-mode", default="virtual", choices=["virtual", "cosine"],
+                   help="virtual = virtual-update utility on a model copy; "
+                        "cosine = cos(grad replay, grad val) surrogate (cheaper)")
+    p.add_argument("--ggc-cand-groups", type=int, default=5,
+                   help="candidate consolidation groups (informational; the "
+                        "implementation builds 5: damage/novelty/coverage/score/random)")
+    p.add_argument("--ggc-group-size", type=int, default=50,
+                   help="items per candidate consolidation group")
+    p.add_argument("--ggc-virtual-steps", type=int, default=16,
+                   help="gradient steps of the virtual update in the GUE")
+    p.add_argument("--ggc-lambda-old", type=float, default=1.0,
+                   help="weight of the old-task degradation penalty in the gate")
+    p.add_argument("--ggc-gate-tau", type=float, default=0.5,
+                   help="temperature of the gate-score softmax over groups")
+    p.add_argument("--ggc-bg-floor", type=float, default=0.1,
+                   help="uniform background share of the replay budget")
+    p.add_argument("--ggc-rollback-tau", type=float, default=0.02,
+                   help="max allowed old-task controller-val accuracy drop "
+                        "before the pre-sleep checkpoint is restored; -1 disables")
+    p.add_argument("--ggc-event-tau", type=float, default=0.05,
+                   help="event-driven trigger: mean old-trace damage threshold")
+    p.add_argument("--ggc-event-sat", type=float, default=0.02,
+                   help="event-driven trigger: old-trace sat10 threshold")
+    p.add_argument("--ggc-weight-novelty", type=float, default=0.5,
+                   help="weight of the novelty term in the composite score")
+    p.add_argument("--ggc-weight-coverage", type=float, default=0.5,
+                   help="weight of the coverage term in the composite score")
+    p.add_argument("--ggc-weight-uncertainty", type=float, default=0.5,
+                   help="weight of the entropy term in the composite score")
+    p.add_argument("--ggc-redundancy", type=float, default=0.98,
+                   help="redundancy threshold (1-coverage) for eviction")
+    p.add_argument("--ggc-evict-max", type=int, default=16,
+                   help="max evictions per sleep episode (0 disables compression)")
+    p.add_argument("--ggc-evict-loss", type=float, default=1.0,
+                   help="a trace must have loss below this to be evictable")
+    p.add_argument("--ggc-min-per-class", type=int, default=2,
+                   help="never evict a class below this many stored traces")
+    p.add_argument("--ggc-no-fallback", action="store_true",
+                   help="if the gate rejects every group, PRESERVE all "
+                        "(no uniform fallback replay)")
+    p.add_argument("--ggc-fresh-floor", type=int, default=1,
+                   help="1 (v2.0.1 default): guarantee the current task's "
+                        "traces keep at least a 1/K share of the replay "
+                        "budget; 0 disables the floor")
+
     # misc
     p.add_argument("--cpu", action="store_true")
     p.add_argument("--tag", default="",
@@ -116,10 +173,12 @@ def parse_args() -> argparse.Namespace:
         p.error("--buffer-size must be positive")
     if args.buffer_budget_bytes is not None and args.buffer_budget_bytes < 1:
         p.error("--buffer-budget-bytes must be positive")
-    if args.buffer_budget_bytes is not None and args.method not in ("er", "derpp", "derpp_joint", "uniform_sleep", "bts", "adaptive"):
+    if args.buffer_budget_bytes is not None and args.method not in ("er", "derpp", "derpp_joint", "uniform_sleep", "bts", "adaptive", "ggc"):
         p.error("--buffer-budget-bytes requires a replay-buffer method")
     if not 0 <= args.validation_fraction < 1:
         p.error("--validation-fraction must be in [0, 1)")
+    if not 0 <= args.controller_val_fraction < 1:
+        p.error("--controller-val-fraction must be in [0, 1)")
     if args.eval_split == "validation" and args.validation_fraction == 0:
         p.error("--eval-split validation requires a positive --validation-fraction")
     if not 0 <= args.adaptive_floor < args.adaptive_theta <= 1:

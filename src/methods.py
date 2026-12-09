@@ -16,6 +16,7 @@ import torch.nn.functional as F
 from torch.optim import SGD
 
 from .buffers import LatentBuffer, RawBuffer
+from .instrumentation import FlopCounter
 from .models import freeze_below_replay
 
 
@@ -522,6 +523,21 @@ class SleepBase(BaseMethod):
         if self.buffer is None or self.buffer.n == 0:
             return
         probs = self.sleep_distribution()
+        self._consolidate(probs)
+
+    def _consolidate(self, probs: torch.Tensor | None) -> None:
+        """Shared tail of a real sleep episode: replay steps + anchor snapshot
+        + after-sleep hook. GGC reuses the replay steps but owns the rest."""
+        self._run_sleep_steps(probs, self.cfg.sleep_steps)
+        # after consolidation, snapshot the model as the next drift anchor
+        self.anchor_model = copy.deepcopy(self.model)
+        self.anchor_model.eval()
+        for p in self.anchor_model.parameters():
+            p.requires_grad_(False)
+        self._after_sleep()
+
+    def _run_sleep_steps(self, probs: torch.Tensor | None, steps: int) -> None:
+        cfg = self.cfg
         opt = SGD(self._trainable(), lr=cfg.sleep_lr, momentum=0.9)
         mode = getattr(cfg, "sleep_mode", "sample")
         dark = float(getattr(cfg, "sleep_dark", 0.0))
@@ -542,7 +558,7 @@ class SleepBase(BaseMethod):
             w = torch.ones(n) if probs is None else probs * n
             w = (w / w.mean()).clamp(0.2, 5.0).to(self.device)
             self.model.train()
-            for _ in range(cfg.sleep_steps):
+            for _ in range(steps):
                 opt.zero_grad()
                 # single forward shared by CE and dark terms (the previous
                 # double call cost 2x flops for the same gradient)
@@ -559,7 +575,7 @@ class SleepBase(BaseMethod):
                 opt.step()
         else:
             self.model.train()
-            for _ in range(cfg.sleep_steps):
+            for _ in range(steps):
                 out = self.buffer.sample(cfg.sleep_batch, probs,
                                          with_logits=(lg_all is not None))
                 if out is None:
@@ -577,12 +593,6 @@ class SleepBase(BaseMethod):
                         getattr(cfg, "dark_loss", "mse"))
                 loss.backward()
                 opt.step()
-        # after consolidation, snapshot the model as the next drift anchor
-        self.anchor_model = copy.deepcopy(self.model)
-        self.anchor_model.eval()
-        for p in self.anchor_model.parameters():
-            p.requires_grad_(False)
-        self._after_sleep()
 
     def _after_sleep(self) -> None:
         """Hook: refresh per-memory health references (overridden by BTS)."""
@@ -920,6 +930,563 @@ class Adaptive(BTS):
         return out
 
 
+class GGC(SleepBase):
+    """Generalization-Gated Memory Consolidation (v2.0 core gate).
+
+    Functionally models the hippocampo-neocortical system WITHOUT literal
+    biological constraints (no mandatory sleep cycles, no irreversible
+    forgetting, no random replay):
+
+      Episodic memory   — latent buffer (int8), one entry per stored trace.
+      Semantic memory   — the model parameters (upper head) that replay
+                          consolidates into; consolidation is the transfer.
+      Trace diagnostics — per-trace vulnerability (loss/damage), uncertainty
+                          (entropy), novelty (distance from class centroid),
+                          coverage (uniqueness in feature space).
+      Utility estimator — virtual update: a COPY of the model takes S replay
+                          steps on a candidate group; utility = improvement of
+                          a private controller-validation loss (training-
+                          derived) on the group's classes, minus an old-task
+                          degradation penalty measured on the rest of the
+                          controller set:
+                              u_k = L_V(theta; C_k) - L_V(theta'; C_k)
+                              c_k = max(0, L_V(theta'; O) - L_V(theta; O))
+                              g_k = u_k - lambda_old * c_k
+                          Cheaper surrogate (--gue-mode cosine):
+                              g_k = cos(grad CE(replay batch),
+                                        grad CE(controller val)).
+      Consolidation gate — replay probabilities proportional to accepted
+                          groups' gate scores + uniform background floor.
+                          No accepted group -> uniform fallback (or PRESERVE
+                          all with --ggc-no-fallback).
+      Rollback — post-sleep old-task controller-val accuracy must not drop
+                          by more than --ggc-rollback-tau or the pre-sleep
+                          checkpoint is restored.
+      Compression — redundant, healthy traces are evicted (checked: per-class
+                          floor, redundancy threshold, low damage).
+      Event-driven controller — real consolidation fires only when a damage
+                          event is measured after wake; otherwise the episode
+                          is a PRESERVE (diagnostics + refs, no replay).
+
+    Operations per trace: CONSOLIDATE (replayed into parameters), PRESERVE
+    (kept in episodic memory, not replayed), EVICT (removed after the safety
+    check). The controller-validation set is a training-data carve-out
+    (set_controller_val); the test set is never accessible to the method.
+    All gate scores, rollbacks and evictions are logged in extras().
+    """
+
+    name = "ggc"
+
+    def __init__(self, cfg, model, device):
+        super().__init__(cfg, model, device)
+        self._cv_x: list[torch.Tensor] = []
+        self._cv_y: list[torch.Tensor] = []
+        self._cv_task: list[int] = []
+        self._ggc_log: list[dict] = []
+        self.total_extra_flops = 0  # GUE cost, added to run-level FLOPs
+        self._rollbacks = 0
+        self._evicted = 0
+        self._sleep_episodes = 0
+
+    # ------------------------------------------------- controller validation
+    def set_controller_val(self, datasets, device, cap: int = 512) -> None:
+        """Receive per-task controller-validation datasets (training-derived,
+        disjoint from the reported eval set and from test data). Samples are
+        drawn with a LOCAL generator so the global RNG stream is untouched."""
+        self._cv_x, self._cv_y, self._cv_task = [], [], []
+        g = torch.Generator().manual_seed(20261209)
+        for task_id, ds in enumerate(datasets):
+            n = len(ds)
+            if n == 0:
+                continue
+            k = min(cap, n)
+            if k == n:
+                idx = list(range(n))
+            else:
+                idx = sorted(int(i) for i in torch.randperm(n, generator=g)[:k])
+            xs, ys = [], []
+            for i in idx:
+                x, y = ds[i]
+                xs.append(torch.as_tensor(x, dtype=torch.float32))
+                ys.append(int(y))
+            self._cv_x.append(torch.stack(xs).to(device))
+            self._cv_y.append(torch.tensor(ys, device=device))
+            self._cv_task.append(task_id)
+
+    def _cv_batch(self, class_filter: set[int] | None):
+        """Controller-val (x, y) restricted to SEEN tasks only (online
+        hygiene: future training data must not influence a decision made
+        now) and, optionally, to the given label set."""
+        xs, ys = [], []
+        seen = set(range(self.current_task + 1))
+        for x, y, t in zip(self._cv_x, self._cv_y, self._cv_task):
+            if t not in seen:
+                continue
+            if class_filter is None:
+                xs.append(x)
+                ys.append(y)
+            else:
+                m = torch.isin(y, torch.tensor(sorted(class_filter), device=y.device))
+                if m.any():
+                    xs.append(x[m])
+                    ys.append(y[m])
+        if not xs:
+            return None
+        return torch.cat(xs), torch.cat(ys)
+
+    def _cv_loss(self, model, class_filter: set[int] | None) -> float:
+        b = self._cv_batch(class_filter)
+        if b is None:
+            return 0.0
+        x, y = b
+        model.eval()
+        with torch.no_grad():
+            step = 512
+            tot, n = 0.0, 0
+            for s in range(0, len(y), step):
+                logits = model(x[s:s + step])
+                tot += float(F.cross_entropy(logits, y[s:s + step],
+                                             reduction="sum"))
+                n += x[s:s + step].shape[0]
+        return tot / max(n, 1)
+
+    def _cv_accuracy(self, model, tasks: set[int]) -> float:
+        """Accuracy on controller-val of the given task ids (old-task check)."""
+        xs, ys = [], []
+        for x, y, t in zip(self._cv_x, self._cv_y, self._cv_task):
+            if t in tasks:
+                xs.append(x)
+                ys.append(y)
+        if not xs:
+            return 1.0
+        x, y = torch.cat(xs), torch.cat(ys)
+        model.eval()
+        with torch.no_grad():
+            step = 512
+            cor, n = 0, 0
+            for s in range(0, len(y), step):
+                cor += int((model(x[s:s + step]).argmax(1) == y[s:s + step]).sum())
+                n += x[s:s + step].shape[0]
+        return cor / max(n, 1)
+
+    # ---------------------------------------------------------- diagnostics
+    def _diagnostics(self) -> dict:
+        """Per-trace: loss, entropy, damage, novelty, coverage (proxies).
+
+        Novelty: 1 - cosine to the per-class centroid of stored latents
+        (newly encoded task sits far from its own few stored members and
+        from older centroids -> high). Coverage: 1 - max cosine to other
+        stored latents — computed against a deterministic reference
+        subsample when the buffer exceeds 1024 items (O(n^2) guard); this is
+        an estimator, exact at n <= 1024.
+        """
+        cfg = self.cfg
+        buf = self.buffer
+        n = buf.n
+        losses, ents = [], []
+        self.model.eval()
+        with torch.no_grad():
+            for s in range(0, n, 1024):
+                idx = torch.arange(s, min(s + 1024, n))
+                z = buf.decode(idx).to(self.device)
+                y = buf.y[idx].to(self.device)
+                logits = self.model.upper(z)
+                losses.append(F.cross_entropy(logits, y, reduction="none").cpu())
+                p = F.softmax(logits, dim=1)
+                ents.append((-(p * (p + 1e-12).log()).sum(1)).cpu())
+        loss = torch.cat(losses)
+        ent = torch.cat(ents)
+        ref = buf.loss_ref[:n]
+        damage = (loss - ref).clamp_min(0.0)
+
+        z_all = buf.decode(torch.arange(n)).to(self.device)
+        z_all = torch.nn.functional.normalize(z_all, dim=1)
+        y_all = buf.y[:n]
+        # novelty: distance from per-class centroid
+        novelty = torch.ones(n)
+        for label in torch.unique(y_all):
+            m = y_all == label
+            c = z_all[m].mean(dim=0, keepdim=True)
+            novelty[m] = 1.0 - (z_all[m] * c).sum(1)
+        # coverage: 1 - max cosine to another stored trace
+        limit = 1024
+        if n <= limit:
+            G = z_all @ z_all.t()
+            coverage = 1.0 - (G.fill_diagonal_(0.0).max(dim=1).values)
+        else:
+            # O(n^2) guard: compare against a deterministic reference
+            # subsample; for reference items zero only their own column.
+            g = torch.Generator().manual_seed(cfg.seed + 777)
+            ref_idx = torch.randperm(n, generator=g)[:limit]
+            ref_set = {int(v): k for k, v in enumerate(ref_idx)}
+            G = z_all @ z_all[ref_idx].t()
+            for i, k in ref_set.items():
+                G[i, k] = 0.0
+            coverage = 1.0 - G.max(dim=1).values
+        return dict(loss=loss, entropy=ent, damage=damage,
+                    novelty=novelty.cpu(), coverage=coverage.cpu(),
+                    y=y_all.cpu(), task=buf.task[:n].cpu())
+
+    # ---------------------------------------------------- candidate groups
+    def _candidate_groups(self, diag) -> list[dict]:
+        """Four consolidation candidate groups (items may overlap):
+        damage (v1.5 sat/loss family), novelty, coverage, random."""
+        cfg = self.cfg
+        n = self.buffer.n
+        B = min(int(getattr(cfg, "ggc_group_size", 50)), n)
+        if B < 4:
+            B = max(1, n // 2)
+
+        def zscore(v):
+            s = v.std()
+            if s < 1e-6:
+                return torch.zeros_like(v)
+            return (v - v.mean()) / s
+
+        w_unc = float(getattr(cfg, "ggc_weight_uncertainty", 0.5))
+        w_nov = float(getattr(cfg, "ggc_weight_novelty", 0.5))
+        w_cov = float(getattr(cfg, "ggc_weight_coverage", 0.5))
+        score = (zscore(diag["loss"]) + w_unc * zscore(diag["entropy"])
+                 + w_nov * zscore(diag["novelty"]) + w_cov * zscore(diag["coverage"]))
+        g_rand = torch.Generator().manual_seed(cfg.seed + 13)
+        groups = [
+            dict(name="damage", idx=torch.topk(zscore(diag["loss"]), B).indices),
+            dict(name="novelty", idx=torch.topk(diag["novelty"], B).indices),
+            dict(name="coverage", idx=torch.topk(diag["coverage"], B).indices),
+            dict(name="score", idx=torch.topk(score, B).indices),
+            dict(name="random", idx=torch.randperm(n, generator=g_rand)[:B]),
+        ]
+        for grp in groups:
+            grp["classes"] = {int(v) for v in diag["y"][grp["idx"]]}
+        return groups
+
+    # ------------------------------------------------- generalization gate
+    def _virtual_gate(self, groups) -> list[dict]:
+        """Virtual-update utility per group on a model copy (the GUE)."""
+        cfg = self.cfg
+        lam_old = float(getattr(cfg, "ggc_lambda_old", 1.0))
+        steps = int(getattr(cfg, "ggc_virtual_steps", 16))
+        dark = float(getattr(cfg, "sleep_dark", 0.0))
+        has_lg = getattr(self.buffer, "logits", None) is not None
+        results = []
+        for grp in groups:
+            if not self._cv_x:
+                results.append(dict(name=grp["name"], idx=grp["idx"], gate=0.0,
+                                    u=0.0, c=0.0,
+                                    note="no controller validation set"))
+                continue
+            vm = copy.deepcopy(self.model)
+            vm.train()
+            counter = FlopCounter(vm)
+            with counter:
+                idx = grp["idx"]
+                z = self.buffer.decode(idx).to(self.device)
+                y = self.buffer.y[idx].to(self.device)
+                lg = (self.buffer.logits[grp["idx"]].to(self.device).float()
+                      if dark > 0 and has_lg else None)
+                before_c = self._cv_loss(vm, grp["classes"])
+                before_o = self._cv_loss(vm, None)
+                opt = SGD([p for p in vm.parameters() if p.requires_grad],
+                          lr=cfg.sleep_lr, momentum=0.9)
+                for _ in range(steps):
+                    opt.zero_grad()
+                    logits = vm.upper(z)
+                    loss = F.cross_entropy(logits, y)
+                    if lg is not None:
+                        loss = loss + dark * _dark_loss(logits, lg,
+                                                        getattr(cfg, "dark_loss", "mse"))
+                    loss.backward()
+                    opt.step()
+                vm.eval()
+                after_c = self._cv_loss(vm, grp["classes"])
+                after_o = self._cv_loss(vm, None)
+            u = before_c - after_c
+            c = max(0.0, after_o - before_o)
+            gate = u - lam_old * c
+            self.total_extra_flops += counter.flops
+            results.append(dict(name=grp["name"], idx=grp["idx"],
+                                u=round(float(u), 5),
+                                c=round(float(c), 5),
+                                gate=round(float(gate), 5),
+                                virtual_before_c=round(float(before_c), 5),
+                                virtual_after_c=round(float(after_c), 5),
+                                virtual_flops=counter.flops))
+            del vm
+        return results
+
+    def _cosine_gate(self, groups) -> list[dict]:
+        """Cheaper surrogate: cosine(∇CE replay group, ∇CE controller val)."""
+        cfg = self.cfg
+        val = self._cv_batch(None)
+        if val is None:
+            return [dict(name=g["name"], idx=g["idx"], gate=0.0,
+                         note="no controller val") for g in groups]
+        vx, vy = val
+        g_rand = torch.Generator().manual_seed(cfg.seed + 29)
+        if len(vy) > 512:
+            keep = torch.randperm(len(vy), generator=g_rand)[:512]
+            vx, vy = vx[keep], vy[keep]
+        results = []
+        named = list(self.model.parameters())
+
+        def grads_by_index():
+            return {i: p.grad.detach().clone()
+                    for i, p in enumerate(named) if p.grad is not None}
+
+        for grp in groups:
+            z = self.buffer.decode(grp["idx"]).to(self.device)
+            y = self.buffer.y[grp["idx"]].to(self.device)
+            self.model.train()
+            for p in self.model.parameters():
+                if p.grad is not None:
+                    p.grad = None
+            F.cross_entropy(self.model.upper(z), y).backward()
+            rep = grads_by_index()
+            for p in self.model.parameters():
+                if p.grad is not None:
+                    p.grad = None
+            F.cross_entropy(self.model(vx), vy).backward()
+            val = grads_by_index()
+            # compare on the INTERSECTION of parameters: replay touches only
+            # the upper head (latents bypass the frozen encoder) while the
+            # validation loss gradients flow through the whole network
+            common = sorted(set(rep) & set(val))
+            g_rep = torch.cat([rep[i].reshape(-1) for i in common])
+            g_val = torch.cat([val[i].reshape(-1) for i in common])
+            cos = float(torch.nn.functional.cosine_similarity(g_rep, g_val, dim=0))
+            self.model.eval()
+            for p in self.model.parameters():
+                if p.grad is not None:
+                    p.grad = None
+            results.append(dict(name=grp["name"], idx=grp["idx"],
+                                gate=round(cos, 5), mode="cosine"))
+        return results
+
+    def _fallback_distribution(self) -> torch.Tensor:
+        """Loss/entropy targeting (no gate) used when no controller-val set
+        is available. Global softmax over the buffer with a uniform floor —
+        the 'global' scope of BTS, self-contained."""
+        n = self.buffer.n
+        losses, ents = [], []
+        self.model.eval()
+        with torch.no_grad():
+            for s in range(0, n, 1024):
+                idx = torch.arange(s, min(s + 1024, n))
+                z = self.buffer.decode(idx).to(self.device)
+                y = self.buffer.y[idx].to(self.device)
+                logits = self.model.upper(z)
+                losses.append(F.cross_entropy(logits, y, reduction="none").cpu())
+                p = F.softmax(logits, dim=1)
+                ents.append((-(p * (p + 1e-12).log()).sum(1)).cpu())
+        loss = torch.cat(losses)
+        ent = torch.cat(ents)
+
+        def zscore(v):
+            s = v.std()
+            if s < 1e-6:
+                return torch.zeros_like(v)
+            return (v - v.mean()) / s
+
+        score = (zscore(loss) + 0.5 * zscore(ent)).clamp(-10.0, 10.0)
+        probs = torch.nn.functional.softmax(score / 1.0, dim=0)
+        eps = 0.1
+        return (1.0 - eps) * probs + eps / n
+
+    def _gate_probs(self, accepted) -> torch.Tensor:
+        """Item-level replay probabilities from the accepted gate groups.
+
+        v2.0.1: (1) gate scores are standardized across the accepted groups
+        before the temperature — raw utilities are in loss units and
+        unbounded, so a temperature on raw differences saturates to argmax
+        (pilot finding: the damage group took ~100% of the budget and the
+        fresh task's head starved -> plasticity collapse); (2) the current
+        task's traces keep at least their interleaving share 1/K (the
+        documented v1.5 vulnerability-aware protection, applied here to gate
+        probabilities) so the next transition never starts from a broken
+        head.
+        """
+        cfg = self.cfg
+        tau = float(getattr(cfg, "ggc_gate_tau", 0.5))
+        gvec = torch.tensor([g["gate"] for g in accepted])
+        gstd = gvec.std()
+        if gstd > 1e-9:
+            gvec = (gvec - gvec.mean()) / gstd
+        w = torch.nn.functional.softmax(gvec / tau, dim=0)
+        n = self.buffer.n
+        probs = torch.zeros(n)
+        for wi, g in zip(w, accepted):
+            idx = g["idx"]
+            probs[idx] += wi / len(idx)
+        eps = float(getattr(cfg, "ggc_bg_floor", 0.1))
+        probs = (1.0 - eps) * (probs / probs.sum().clamp_min(1e-9)) + eps / n
+        if bool(getattr(cfg, "ggc_fresh_floor", True)):
+            tasks_buf = self.buffer.task[:n]
+            K = int(torch.unique(tasks_buf).numel())
+            fresh_mask = tasks_buf == self.current_task
+            share_fresh = float(probs[fresh_mask].sum())
+            floor = 1.0 / K
+            if share_fresh < floor:
+                others = 1.0 - share_fresh
+                if others > 0:
+                    probs[~fresh_mask] *= (1.0 - floor) / others
+                    s = float(probs[fresh_mask].sum())
+                    probs[fresh_mask] *= floor / s if s > 0 else 1.0
+                    probs = probs / probs.sum()
+        return probs
+
+    # ----------------------------------------------------------- sleep loop
+    def sleep(self) -> None:
+        cfg = self.cfg
+        if self.buffer is None or self.buffer.n == 0:
+            return
+        if not self._cv_x:
+            # No private controller set: fall back to plain targeted sleep
+            # (the gate cannot be computed without validation data).
+            self._ggc_log.append(dict(task=int(self.current_task),
+                                      note="no controller val -> plain targeted sleep"))
+            self._consolidate(self._fallback_distribution())
+            return
+
+        self._sleep_episodes += 1
+        diag = self._diagnostics()
+        old = diag["task"] < self.current_task
+        old_loss = diag["loss"][old] if old.any() else torch.zeros(0)
+        mean_d_old = float(diag["damage"][old].mean()) if old.any() else 0.0
+        sat10_old = float((old_loss > 10).float().mean()) if old.any() else 0.0
+        event = (self._sleep_episodes == 1
+                 or mean_d_old >= float(getattr(cfg, "ggc_event_tau", 0.05))
+                 or sat10_old >= float(getattr(cfg, "ggc_event_sat", 0.02)))
+
+        record = dict(task=int(self.current_task),
+                      mean_damage_old=round(mean_d_old, 4),
+                      sat10_old=round(sat10_old, 4),
+                      event=bool(event))
+        if not event:
+            record["operation"] = "PRESERVE(no event)"
+            self._ggc_log.append(record)
+            self._refresh_refs()
+            return
+
+        mode = getattr(cfg, "gue_mode", "virtual")
+        if int(getattr(cfg, "ggc_use_utility", 1)):
+            groups = self._candidate_groups(diag)
+            gates = (self._cosine_gate(groups) if mode == "cosine"
+                     else self._virtual_gate(groups))
+        else:
+            groups, gates = [], []
+
+        accepted = [g for g in gates if g["gate"] > 0]
+        record["gates"] = [{k: v for k, v in g.items() if k != "idx"}
+                           for g in gates]
+        if accepted:
+            probs = self._gate_probs(accepted)
+            record["operation"] = "CONSOLIDATE(gated)"
+            record["accepted"] = [g["name"] for g in accepted]
+        else:
+            if bool(getattr(cfg, "ggc_no_fallback", False)):
+                record["operation"] = "PRESERVE(gate rejected all)"
+                self._ggc_log.append(record)
+                self._refresh_refs()
+                return
+            probs = None
+            record["operation"] = "CONSOLIDATE(uniform fallback)"
+
+        # old-task rollback guard
+        old_tasks = {int(t) for t in torch.unique(diag["task"]) if int(t) < self.current_task}
+        tau_rb = float(getattr(cfg, "ggc_rollback_tau", 0.02))
+        pre_acc = self._cv_accuracy(self.model, old_tasks) if old_tasks else None
+        checkpoint = None
+        if tau_rb >= 0 and pre_acc is not None:
+            checkpoint = copy.deepcopy(self.model)
+            checkpoint.eval()
+
+        self._run_sleep_steps(probs, cfg.sleep_steps)
+
+        if checkpoint is not None:
+            post_acc = self._cv_accuracy(self.model, old_tasks)
+            if post_acc < pre_acc - tau_rb:
+                self.model.load_state_dict(checkpoint.state_dict())
+                self._rollbacks += 1
+                record["rollback"] = dict(pre=round(pre_acc, 4),
+                                          post=round(post_acc, 4),
+                                          tau=tau_rb)
+        record["pre_old_acc"] = round(pre_acc, 4) if pre_acc is not None else None
+        self._ggc_log.append(record)
+
+        # anchor snapshot (next drift reference)
+        self.anchor_model = copy.deepcopy(self.model)
+        self.anchor_model.eval()
+        for p in self.anchor_model.parameters():
+            p.requires_grad_(False)
+        self._after_sleep()
+        if getattr(self, "_last_evictions", None):
+            self._ggc_log[-1]["evicted"] = self._last_evictions
+            self._last_evictions = None
+
+    # ------------------------------------------------------- compression
+    def _after_sleep(self) -> None:
+        """Checked eviction (COMPRESS/EVICT): redundant + healthy traces,
+        per-class floor, damage threshold; then refresh loss references."""
+        cfg = self.cfg
+        buf = self.buffer
+        evict_max = int(getattr(cfg, "ggc_evict_max", 16))
+        if evict_max > 0 and buf.n > 0:
+            diag = self._diagnostics()
+            redundancy = 1.0 - diag["coverage"]
+            rho = float(getattr(cfg, "ggc_redundancy", 0.98))
+            min_per_class = int(getattr(cfg, "ggc_min_per_class", 2))
+            med_d = float(diag["damage"].median()) if diag["damage"].numel() else 0.0
+            tau_ev = float(getattr(cfg, "ggc_evict_loss", 1.0))
+            per_class = {}
+            y = diag["y"]
+            for i in range(buf.n):
+                per_class.setdefault(int(y[i]), []).append(i)
+            victims = []
+            for label, members in per_class.items():
+                if len(members) <= min_per_class:
+                    continue
+                cands = [i for i in members
+                         if float(redundancy[i]) > rho
+                         and float(diag["damage"][i]) <= med_d
+                         and float(diag["loss"][i]) < tau_ev]
+                victims.extend(cands)
+            if victims:
+                victims.sort(key=lambda i: float(redundancy[i]), reverse=True)
+                victims = victims[:evict_max]
+                buf.remove(victims)
+                self._evicted += len(victims)
+                self._last_evictions = [dict(
+                    label=int(y[i]), task=int(diag["task"][i]),
+                    redundancy=round(float(redundancy[i]), 5),
+                    loss=round(float(diag["loss"][i]), 5)) for i in victims]
+        self._refresh_refs()
+
+    def _refresh_refs(self) -> None:
+        buf = self.buffer
+        if buf is None or buf.n == 0:
+            return
+        losses = []
+        self.model.eval()
+        with torch.no_grad():
+            for s in range(0, buf.n, 1024):
+                idx = torch.arange(s, min(s + 1024, buf.n))
+                z = buf.decode(idx).to(self.device)
+                y = buf.y[idx].to(self.device)
+                losses.append(F.cross_entropy(self.model.upper(z), y,
+                                              reduction="none").cpu())
+        buf.set_loss_ref(torch.cat(losses))
+
+    def extras(self) -> dict:
+        out = {"trace": self._trace_history}
+        out["ggc_version"] = "2.0.1"
+        out["ggc_episodes"] = len(self._ggc_log)
+        out["ggc_log"] = self._ggc_log
+        out["ggc_rollbacks"] = self._rollbacks
+        out["ggc_evicted"] = self._evicted
+        out["ggc_gue_flops"] = self.total_extra_flops
+        return out
+
+
 def make_method(cfg, model, device):
     registry = {
         "finetune": FineTune,
@@ -931,6 +1498,7 @@ def make_method(cfg, model, device):
         "uniform_sleep": UniformSleep,
         "bts": BTS,
         "adaptive": Adaptive,
+        "ggc": GGC,
     }
     if cfg.method not in registry:
         raise ValueError(f"unknown method: {cfg.method}")

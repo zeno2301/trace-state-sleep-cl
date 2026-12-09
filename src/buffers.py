@@ -63,6 +63,35 @@ class LatentBuffer:
             return self.zq[idx].float() * scale
         return self.zf[idx].float()
 
+    # ------------------------------------------------------------- compression
+    def _swap_items(self, a: int, b: int) -> None:
+        if self.quantize == "int8":
+            self.zq[a], self.zq[b] = self.zq[b].clone(), self.zq[a].clone()
+        else:
+            self.zf[a], self.zf[b] = self.zf[b].clone(), self.zf[a].clone()
+        self.y[a], self.y[b] = self.y[b].clone(), self.y[a].clone()
+        self.task[a], self.task[b] = self.task[b].clone(), self.task[a].clone()
+        self.loss_ref[a], self.loss_ref[b] = self.loss_ref[b].clone(), self.loss_ref[a].clone()
+        if self.logits is not None:
+            self.logits[a], self.logits[b] = self.logits[b].clone(), self.logits[a].clone()
+
+    def remove(self, indices) -> int:
+        """Evict items (swap-with-last). Order is not preserved: for a
+        reservoir buffer item order carries no meaning, sampling reads
+        positions < n. All parallel arrays (label, task, loss reference,
+        dark logits) move with their item. Returns the number removed."""
+        n0 = self.n
+        removed = 0
+        for i in sorted({int(i) for i in indices}, reverse=True):
+            if i < 0 or i >= self.n:
+                raise ValueError("remove index out of range")
+            last = self.n - 1
+            if i != last:
+                self._swap_items(i, last)
+            self.n -= 1
+            removed += 1
+        return removed
+
     # --------------------------------------------------------------------- add
     def add(self, z: torch.Tensor, y: torch.Tensor, task: int,
             logits: torch.Tensor | None = None) -> None:

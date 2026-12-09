@@ -22,7 +22,7 @@ def plan_buffer(cfg, model, info, device):
         if method in ("derpp", "derpp_joint"):
             per_item += classes * 2
         kind = "raw-float16"
-    elif method in ("uniform_sleep", "bts", "adaptive"):
+    elif method in ("uniform_sleep", "bts", "adaptive", "ggc"):
         shape = (1, int(info["in_dim"])) if info["kind"] == "flat" else (1, 3, 32, 32)
         # Models in this repository contain no stateful encoder layers. No
         # random values are drawn and the current train/eval state is restored.

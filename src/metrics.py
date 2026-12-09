@@ -29,10 +29,21 @@ def plasticity(A: np.ndarray) -> float:
     return float(np.diag(A).mean())
 
 
+def forward_transfer(A: np.ndarray) -> float:
+    """FWT = mean accuracy on FUTURE tasks right after learning task i
+    (mean of the strict upper triangle of A). Higher = better transfer."""
+    T = A.shape[0]
+    if T < 2:
+        return 0.0
+    vals = [float(A[i, j]) for i in range(T) for j in range(i + 1, T)]
+    return float(np.mean(vals))
+
+
 def summarize(A: np.ndarray) -> dict:
     return {
         "acc": final_accuracy(A),
         "bwt": backward_transfer(A),
         "forgetting": forgetting(A),
         "plasticity": plasticity(A),
+        "forward_transfer": forward_transfer(A),
     }

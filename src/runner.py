@@ -15,7 +15,7 @@ import torch
 from torch.utils.data import ConcatDataset, DataLoader
 
 from .budget import plan_buffer
-from .data import get_tasks, select_tasks, split_train_validation
+from .data import get_tasks, select_tasks, split_train_validation_controller
 from .instrumentation import FlopCounter, Timer, cuda_peak_mb, peak_rss_mb
 from .methods import make_method
 from .metrics import summarize
@@ -101,14 +101,20 @@ def run_experiment(cfg) -> dict:
     tr_tasks, te_tasks, info = select_tasks(tr_tasks, te_tasks, info,
                                             getattr(cfg, "task_indices", None))
     fraction = getattr(cfg, "validation_fraction", 0.0)
+    ctrl_fraction = getattr(cfg, "controller_val_fraction", 0.0)
     eval_split = getattr(cfg, "eval_split", "test")
     if not 0 <= fraction < 1 or eval_split not in ("test", "validation"):
         raise ValueError("invalid validation fraction or evaluation split")
+    if not 0 <= ctrl_fraction < 1:
+        raise ValueError("controller validation fraction must be in [0, 1)")
     split_manifest = None
     val_tasks = None
-    if fraction:
-        tr_tasks, val_tasks, split_manifest = split_train_validation(
-            tr_tasks, fraction, getattr(cfg, "split_seed", 2026))
+    ctrl_tasks = None
+    if fraction or ctrl_fraction:
+        (tr_tasks, val_tasks, ctrl_tasks, split_manifest) = (
+            split_train_validation_controller(
+                tr_tasks, fraction, ctrl_fraction,
+                getattr(cfg, "split_seed", 2026)))
     if eval_split == "validation":
         if val_tasks is None:
             raise ValueError("validation evaluation requires a positive validation fraction")
@@ -121,6 +127,9 @@ def run_experiment(cfg) -> dict:
         cfg.requested_buffer_size = cfg.buffer_size
         cfg.buffer_size = budget_plan["capacity"]
     method = make_method(cfg, model, device)
+    if ctrl_tasks is not None and hasattr(method, "set_controller_val"):
+        method.set_controller_val(
+            ctrl_tasks, device, int(getattr(cfg, "controller_val_cap", 512)))
     counter = FlopCounter(model)
 
     te_loaders = [
@@ -146,9 +155,16 @@ def run_experiment(cfg) -> dict:
 
         sleep_stats = None
         if method.has_sleep:
+            extra_before = getattr(method, "total_extra_flops", 0)
             with counter, Timer() as ts:
                 method.sleep()
+            gue = getattr(method, "total_extra_flops", 0) - extra_before
             sleep_stats = dict(flops=counter.flops, wall_s=ts.wall_s)
+            if gue:
+                # GUE (virtual updates) run on a model COPY and are invisible
+                # to the main counter; attach them so total FLOPs stay honest.
+                sleep_stats["flops"] += gue
+                sleep_stats["gue_flops"] = gue
 
         seen = T if is_joint else t + 1
         accs = [evaluate(model, te_loaders[j], device) for j in range(seen)]
@@ -175,6 +191,8 @@ def run_experiment(cfg) -> dict:
         evaluation_split=eval_split,
         task_definition=info,
         split_manifest=split_manifest,
+        controller_val_fraction=ctrl_fraction,
+        controller_val_cap=int(getattr(cfg, "controller_val_cap", 512)),
         environment=environment_info(device),
         phases=phases,
         buffer_bytes=method.buffer_bytes(),
