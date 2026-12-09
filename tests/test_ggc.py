@@ -150,8 +150,10 @@ class GGCSmokeTest(unittest.TestCase):
                 self.assertIn("cosine", g.get("mode", "cosine"))
                 self.assertGreaterEqual(g["gate"], -1.0 - 1e-6)
                 self.assertLessEqual(g["gate"], 1.0 + 1e-6)
-        # cosine mode does no virtual updates -> zero extra FLOPs
-        self.assertEqual(method.extras()["ggc_gue_flops"], 0)
+        # P5.2 (audit): cosine mode DOES spend real compute (two gradient
+        # passes per group) — it must now be accounted in GUE FLOPs
+        # (previously under-counted as 0).
+        self.assertGreater(method.extras()["ggc_gue_flops"], 0)
 
     def test_no_controller_val_fallback(self):
         method, _, _ = run_pipeline(make_cfg(), controller=False)

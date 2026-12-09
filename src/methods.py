@@ -947,14 +947,17 @@ class GGC(SleepBase):
                           steps on a candidate group; utility = improvement of
                           a private controller-validation loss (training-
                           derived) on the group's classes, minus an old-task
-                          degradation penalty measured on the rest of the
-                          controller set:
-                              u_k = L_V(theta; C_k) - L_V(theta'; C_k)
-                              c_k = max(0, L_V(theta'; O) - L_V(theta; O))
-                              g_k = u_k - lambda_old * c_k
+                          degradation penalty measured on the OTHER seen
+                          classes (O_k = seen controller-val classes minus
+                          C_k). SIGN CONVENTION (fixed v2.0.2 audit P1):
+                              u_k = L_V(theta;  C_k) - L_V(theta'; C_k)   >0 benefit
+                              c_k = max(0, L_V(theta'; O_k) - L_V(theta; O_k)) >0 harm
+                              g_k = u_k - lambda_old * c_k               >0 accept
                           Cheaper surrogate (--gue-mode cosine):
                               g_k = cos(grad CE(replay batch),
-                                        grad CE(controller val)).
+                                        grad CE(controller val)); >0 aligned.
+                          All controller-validation reads are audit-logged
+                          in extras()['ggc_cv_access_log'].
       Consolidation gate — replay probabilities proportional to accepted
                           groups' gate scores + uniform background floor.
                           No accepted group -> uniform fallback (or PRESERVE
@@ -983,18 +986,22 @@ class GGC(SleepBase):
         self._cv_y: list[torch.Tensor] = []
         self._cv_task: list[int] = []
         self._ggc_log: list[dict] = []
+        self._cv_access_log: list[dict] = []
         self.total_extra_flops = 0  # GUE cost, added to run-level FLOPs
         self._rollbacks = 0
         self._evicted = 0
         self._sleep_episodes = 0
 
     # ------------------------------------------------- controller validation
-    def set_controller_val(self, datasets, device, cap: int = 512) -> None:
+    def set_controller_val(self, datasets, device, cap: int = 512,
+                           seed: int = 20261209) -> None:
         """Receive per-task controller-validation datasets (training-derived,
         disjoint from the reported eval set and from test data). Samples are
-        drawn with a LOCAL generator so the global RNG stream is untouched."""
+        drawn with a LOCAL generator so the global RNG stream is untouched.
+        `seed` selects the per-task subsample (stability studies use a
+        second draw with a different seed)."""
         self._cv_x, self._cv_y, self._cv_task = [], [], []
-        g = torch.Generator().manual_seed(20261209)
+        g = torch.Generator().manual_seed(seed)
         for task_id, ds in enumerate(datasets):
             n = len(ds)
             if n == 0:
@@ -1013,29 +1020,62 @@ class GGC(SleepBase):
             self._cv_y.append(torch.tensor(ys, device=device))
             self._cv_task.append(task_id)
 
-    def _cv_batch(self, class_filter: set[int] | None):
+    def _seen_labels(self) -> set[int]:
+        """Labels present in the controller-val of tasks already learned
+        (online hygiene). The penalty term O_k is defined on this set
+        minus the candidate group's own classes."""
+        seen = set(range(self.current_task + 1))
+        labels = set()
+        for y, t in zip(self._cv_y, self._cv_task):
+            if t in seen:
+                labels.update(int(v) for v in y)
+        return labels
+
+    def _cv_batch(self, class_filter: set[int] | None,
+                  complement: bool = False, kind: str = "read"):
         """Controller-val (x, y) restricted to SEEN tasks only (online
         hygiene: future training data must not influence a decision made
-        now) and, optionally, to the given label set."""
+        now) and, optionally, to the given label set (`class_filter`), or to
+        its COMPLEMENT among seen classes when `complement=True` (the
+        'other classes' used by the old-task degradation penalty).
+
+        Every access is appended to `self._cv_access_log` (data-integrity
+        audit trail, P3): task at access time, what was read, how many
+        examples, and the max task id that was visible.
+        """
         xs, ys = [], []
         seen = set(range(self.current_task + 1))
+        ex = (torch.tensor(sorted(class_filter), device="cpu")
+              if class_filter is not None else None)
         for x, y, t in zip(self._cv_x, self._cv_y, self._cv_task):
             if t not in seen:
                 continue
-            if class_filter is None:
-                xs.append(x)
-                ys.append(y)
+            if ex is None:
+                m = torch.ones(len(y), dtype=torch.bool)
+            elif complement:
+                m = ~torch.isin(y.cpu(), ex)
             else:
-                m = torch.isin(y, torch.tensor(sorted(class_filter), device=y.device))
-                if m.any():
-                    xs.append(x[m])
-                    ys.append(y[m])
-        if not xs:
-            return None
-        return torch.cat(xs), torch.cat(ys)
+                m = torch.isin(y.cpu(), ex)
+            if m.any():
+                m = m.to(y.device)
+                xs.append(x[m])
+                ys.append(y[m])
+        batch = None
+        if xs:
+            batch = torch.cat(xs), torch.cat(ys)
+        self._cv_access_log.append(dict(
+            at_task=int(self.current_task),
+            kind=kind,
+            scope=("seen" if ex is None
+                   else "complement" if complement else "classes"),
+            classes=sorted(int(v) for v in class_filter) if class_filter else None,
+            n_examples=0 if batch is None else int(len(batch[1])),
+            max_visible_task=max(self._cv_task) if self._cv_task else None))
+        return batch
 
-    def _cv_loss(self, model, class_filter: set[int] | None) -> float:
-        b = self._cv_batch(class_filter)
+    def _cv_loss(self, model, class_filter: set[int] | None,
+                 complement: bool = False, kind: str = "loss") -> float:
+        b = self._cv_batch(class_filter, complement=complement, kind=kind)
         if b is None:
             return 0.0
         x, y = b
@@ -1050,16 +1090,24 @@ class GGC(SleepBase):
                 n += x[s:s + step].shape[0]
         return tot / max(n, 1)
 
-    def _cv_accuracy(self, model, tasks: set[int]) -> float:
-        """Accuracy on controller-val of the given task ids (old-task check)."""
+    def _cv_accuracy(self, model, tasks: set[int], kind: str = "accuracy") -> float:
+        """Accuracy on controller-val of the given task ids (old-task check).
+        Access is audit-logged like every other controller-val read."""
         xs, ys = [], []
         for x, y, t in zip(self._cv_x, self._cv_y, self._cv_task):
             if t in tasks:
                 xs.append(x)
                 ys.append(y)
-        if not xs:
+        batch = (torch.cat(xs), torch.cat(ys)) if xs else None
+        self._cv_access_log.append(dict(
+            at_task=int(self.current_task), kind=kind, scope="tasks",
+            classes=None,
+            n_examples=0 if batch is None else int(len(batch[1])),
+            task_ids=sorted(int(t) for t in tasks),
+            max_visible_task=max(self._cv_task) if self._cv_task else None))
+        if batch is None:
             return 1.0
-        x, y = torch.cat(xs), torch.cat(ys)
+        x, y = batch
         model.eval()
         with torch.no_grad():
             step = 512
@@ -1184,8 +1232,18 @@ class GGC(SleepBase):
                 y = self.buffer.y[idx].to(self.device)
                 lg = (self.buffer.logits[grp["idx"]].to(self.device).float()
                       if dark > 0 and has_lg else None)
-                before_c = self._cv_loss(vm, grp["classes"])
-                before_o = self._cv_loss(vm, None)
+                # Sign convention (fixed, v2.0.2 audit):
+                #   u = L_before(C_k) - L_after(C_k)          > 0 = benefit
+                #   c = max(0, L_after(O_k) - L_before(O_k))  > 0 = harm
+                #   g = u - lam_old * c                       > 0 = accept
+                # O_k = SEEN controller-val classes EXCLUDING the group's
+                # own classes (the penalty must not be cancelled by the
+                # group's own improvement — v2.0.0/2.0.1 measured c over ALL
+                # seen classes, see AUDIT_GGC_V2_RU.md P1.2).
+                other = self._seen_labels() - grp["classes"]
+                before_c = self._cv_loss(vm, grp["classes"], kind="gate_u_before")
+                before_o = (self._cv_loss(vm, other, kind="gate_c_before")
+                            if other else 0.0)
                 opt = SGD([p for p in vm.parameters() if p.requires_grad],
                           lr=cfg.sleep_lr, momentum=0.9)
                 for _ in range(steps):
@@ -1198,8 +1256,9 @@ class GGC(SleepBase):
                     loss.backward()
                     opt.step()
                 vm.eval()
-                after_c = self._cv_loss(vm, grp["classes"])
-                after_o = self._cv_loss(vm, None)
+                after_c = self._cv_loss(vm, grp["classes"], kind="gate_u_after")
+                after_o = (self._cv_loss(vm, other, kind="gate_c_after")
+                           if other else 0.0)
             u = before_c - after_c
             c = max(0.0, after_o - before_o)
             gate = u - lam_old * c
@@ -1236,17 +1295,21 @@ class GGC(SleepBase):
         for grp in groups:
             z = self.buffer.decode(grp["idx"]).to(self.device)
             y = self.buffer.y[grp["idx"]].to(self.device)
-            self.model.train()
-            for p in self.model.parameters():
-                if p.grad is not None:
-                    p.grad = None
-            F.cross_entropy(self.model.upper(z), y).backward()
-            rep = grads_by_index()
-            for p in self.model.parameters():
-                if p.grad is not None:
-                    p.grad = None
-            F.cross_entropy(self.model(vx), vy).backward()
-            val = grads_by_index()
+            # P5.2 (audit): the cosine gate's compute cost is REAL FLOPs and
+            # must be included in the GUE overhead like the virtual gate's.
+            counter = FlopCounter(self.model)
+            with counter:
+                self.model.train()
+                for p in self.model.parameters():
+                    if p.grad is not None:
+                        p.grad = None
+                F.cross_entropy(self.model.upper(z), y).backward()
+                rep = grads_by_index()
+                for p in self.model.parameters():
+                    if p.grad is not None:
+                        p.grad = None
+                F.cross_entropy(self.model(vx), vy).backward()
+                val = grads_by_index()
             # compare on the INTERSECTION of parameters: replay touches only
             # the upper head (latents bypass the frozen encoder) while the
             # validation loss gradients flow through the whole network
@@ -1258,8 +1321,10 @@ class GGC(SleepBase):
             for p in self.model.parameters():
                 if p.grad is not None:
                     p.grad = None
+            self.total_extra_flops += counter.flops
             results.append(dict(name=grp["name"], idx=grp["idx"],
-                                gate=round(cos, 5), mode="cosine"))
+                                gate=round(cos, 5), mode="cosine",
+                                virtual_flops=counter.flops))
         return results
 
     def _fallback_distribution(self) -> torch.Tensor:
@@ -1292,6 +1357,25 @@ class GGC(SleepBase):
         eps = 0.1
         return (1.0 - eps) * probs + eps / n
 
+    def _select_from_gates(self, gates):
+        """Pure decision step (P1.4 testability): map gate results to a
+        replay distribution.
+
+        Returns (accepted, probs, operation, done):
+          - some gate > 0  -> (accepted, item probs, 'CONSOLIDATE(gated)', False)
+          - all gate <= 0  -> the budget must NOT be sent to any single group:
+              * ggc_no_fallback -> (None, None, 'PRESERVE(gate rejected all)', True)
+              * otherwise       -> (None, None, 'CONSOLIDATE(uniform fallback)',
+                                    False)   # probs=None means UNIFORM replay
+        """
+        accepted = [g for g in gates if g.get("gate", 0.0) > 0]
+        if accepted:
+            return accepted, self._gate_probs(accepted), \
+                "CONSOLIDATE(gated)", False
+        if bool(getattr(self.cfg, "ggc_no_fallback", False)):
+            return None, None, "PRESERVE(gate rejected all)", True
+        return None, None, "CONSOLIDATE(uniform fallback)", False
+
     def _gate_probs(self, accepted) -> torch.Tensor:
         """Item-level replay probabilities from the accepted gate groups.
 
@@ -1308,9 +1392,12 @@ class GGC(SleepBase):
         cfg = self.cfg
         tau = float(getattr(cfg, "ggc_gate_tau", 0.5))
         gvec = torch.tensor([g["gate"] for g in accepted])
-        gstd = gvec.std()
-        if gstd > 1e-9:
-            gvec = (gvec - gvec.mean()) / gstd
+        # standardize only with >=2 groups (std of one sample is undefined);
+        # a single accepted group trivially receives weight 1
+        if gvec.numel() > 1:
+            gstd = gvec.std()
+            if gstd > 1e-9:
+                gvec = (gvec - gvec.mean()) / gstd
         w = torch.nn.functional.softmax(gvec / tau, dim=0)
         n = self.buffer.n
         probs = torch.zeros(n)
@@ -1375,27 +1462,24 @@ class GGC(SleepBase):
         else:
             groups, gates = [], []
 
-        accepted = [g for g in gates if g["gate"] > 0]
+        accepted, probs, operation, done = self._select_from_gates(gates)
         record["gates"] = [{k: v for k, v in g.items() if k != "idx"}
                            for g in gates]
+        record["operation"] = operation
+        if done:  # PRESERVE(gate rejected all): nothing more to do
+            self._ggc_log.append(record)
+            self._refresh_refs()
+            return
         if accepted:
-            probs = self._gate_probs(accepted)
-            record["operation"] = "CONSOLIDATE(gated)"
             record["accepted"] = [g["name"] for g in accepted]
-        else:
-            if bool(getattr(cfg, "ggc_no_fallback", False)):
-                record["operation"] = "PRESERVE(gate rejected all)"
-                self._ggc_log.append(record)
-                self._refresh_refs()
-                return
-            probs = None
-            record["operation"] = "CONSOLIDATE(uniform fallback)"
 
         # old-task rollback guard
         old_tasks = {int(t) for t in torch.unique(diag["task"]) if int(t) < self.current_task}
         tau_rb = float(getattr(cfg, "ggc_rollback_tau", 0.02))
-        pre_acc = self._cv_accuracy(self.model, old_tasks) if old_tasks else None
+        pre_acc = (self._cv_accuracy(self.model, old_tasks, kind="rollback_pre")
+                   if old_tasks else None)
         checkpoint = None
+        pre_training = self.model.training
         if tau_rb >= 0 and pre_acc is not None:
             checkpoint = copy.deepcopy(self.model)
             checkpoint.eval()
@@ -1403,9 +1487,12 @@ class GGC(SleepBase):
         self._run_sleep_steps(probs, cfg.sleep_steps)
 
         if checkpoint is not None:
-            post_acc = self._cv_accuracy(self.model, old_tasks)
+            post_acc = self._cv_accuracy(self.model, old_tasks, kind="rollback_post")
             if post_acc < pre_acc - tau_rb:
+                # Full-state rollback (P4): parameters AND buffers via
+                # state_dict, plus the exact pre-sleep train/eval mode.
                 self.model.load_state_dict(checkpoint.state_dict())
+                self.model.train(pre_training)
                 self._rollbacks += 1
                 record["rollback"] = dict(pre=round(pre_acc, 4),
                                           post=round(post_acc, 4),
@@ -1449,7 +1536,12 @@ class GGC(SleepBase):
                          if float(redundancy[i]) > rho
                          and float(diag["damage"][i]) <= med_d
                          and float(diag["loss"][i]) < tau_ev]
-                victims.extend(cands)
+                # P4 audit fix (v2.0.2): a class must never be evicted below
+                # min_per_class — cap the per-class candidate list so at
+                # least min_per_class traces always survive.
+                cap = len(members) - min_per_class
+                cands.sort(key=lambda i: float(redundancy[i]), reverse=True)
+                victims.extend(cands[:cap])
             if victims:
                 victims.sort(key=lambda i: float(redundancy[i]), reverse=True)
                 victims = victims[:evict_max]
@@ -1478,12 +1570,14 @@ class GGC(SleepBase):
 
     def extras(self) -> dict:
         out = {"trace": self._trace_history}
-        out["ggc_version"] = "2.0.1"
+        out["ggc_version"] = "2.0.2"
         out["ggc_episodes"] = len(self._ggc_log)
         out["ggc_log"] = self._ggc_log
         out["ggc_rollbacks"] = self._rollbacks
         out["ggc_evicted"] = self._evicted
         out["ggc_gue_flops"] = self.total_extra_flops
+        out["ggc_cv_access_log"] = self._cv_access_log
+        out["ggc_cv_access_count"] = len(self._cv_access_log)
         return out
 
 

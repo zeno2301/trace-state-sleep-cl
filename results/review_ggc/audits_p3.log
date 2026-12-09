@@ -1,0 +1,8 @@
+split_mnist: ok=True tasks=5 (task0: {'task': 0, 'train': 10259, 'eval_val': 1266, 'controller_val': 1140, 'full': 12665, 'pairwise_disjoint': True, 'union_equals_full': True, 'stratified_all_splits': True, 'train_sha': '6ec1aba6bd6e44a421345544fc281238a72ad5edc77efc659622f7dfdda39180', 'eval_val_sha': '7c2493dd3f3ac87ddd3e23fe1e54ef136738569766927c4f3e6b569db29558a0', 'ctrl_sha': 'f97f559ae1aad614662cae9585a56c5064bfcd57a9e6407203fd32d2b9b890ce'})
+permuted_mnist: ok=True tasks=10 (task0: {'task': 0, 'train': 48600, 'eval_val': 5999, 'controller_val': 5401, 'full': 60000, 'pairwise_disjoint': True, 'union_equals_full': True, 'stratified_all_splits': True, 'train_sha': '56e362b43a65da9154815a6143241d2bf53e6176c272ba54fd9389d1758fdd07', 'eval_val_sha': '74bbd60d52127a477e23aad920265e6d0fd7cf171f7937faec116e620eace567', 'ctrl_sha': '5ac4dd537bb0fafe99202a8bad4716d7770a62ba31f35351e1763a6a506fe498'})
+split_mnist test_disjoint: {'file_level_disjoint': True, 'train_len': 60000, 'test_len': 10000, 'train_file': 'training.pt', 'test_file': 'test.pt', 'different_sizes': True}
+permuted_mnist test_disjoint: {'file_level_disjoint': True, 'train_len': 60000, 'test_len': 10000, 'train_file': 'training.pt', 'test_file': 'test.pt', 'different_sizes': True}
+split_cifar100: ok=True tasks=20 test_disjoint=True
+split_cifar100_coarse: ok=True tasks=10 test_disjoint=True
+OVERALL ok=True
+-> /home/user/trace-state-sleep-cl/results/review_ggc/audits/data_integrity.json

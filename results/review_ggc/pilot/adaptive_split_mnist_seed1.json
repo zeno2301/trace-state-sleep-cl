@@ -63,6 +63,7 @@
     "ggc_evict_loss": 1.0,
     "ggc_min_per_class": 2,
     "ggc_no_fallback": false,
+    "ggc_fresh_floor": 1,
     "cpu": false,
     "tag": ""
   },
@@ -180,16 +181,16 @@
     "torch_threads": 1,
     "deterministic_algorithms": true,
     "deterministic_warn_only": true,
-    "git_commit": "0018d3ecdb6522bfa6c8803c0a032a31af43eda6",
+    "git_commit": "e9c7557e7b05afdd64cc96d79dc649660913823a",
     "git_tracked_dirty": true,
     "source_sha256": {
-      "train.py": "61aa0659776a7f70c7dbee04afb4ea2002b06e5138248a7ef917205fd32dcfe0",
+      "train.py": "d52660ce81a62a68b1dca7a5d34a93ede74ea3cc17b2b2ac44c43e3d1a9a60d8",
       "src/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "src/budget.py": "867d720e92098439e135c1082fdfb6fdb39980a8822a6a518f7a7d618195ac97",
       "src/buffers.py": "988bc1a50a645f16c297d8c0a07d99338d381cf52204add4f8b02dc1186bd5dd",
       "src/data.py": "9820429eed090a7cd9cad047c248c5025d88d5ff6d5407dd403a2ea907710539",
       "src/instrumentation.py": "10184e1ad019a9216c2344ce48d347e41d32b06f8e6c10065b8c9d0d64fe07e6",
-      "src/methods.py": "54356013709e457d399af0234939e145efa2b520f7aa5be3bf97609818fb2ab5",
+      "src/methods.py": "99610b8f5fa83ce29c01a24bcf20a966fe23656707d0ae0b0e9380d203134342",
       "src/metrics.py": "33970e2f8defa0017892e077401723e04ca5ca20c5c0681b23a18a20595d389d",
       "src/models.py": "8cff0ae0d0f15161fbfd3ed1593cab7adac2ae82e96a91cb236043dbe0b6de9f",
       "src/runner.py": "611fee7423fe7dfa6c9ca57038c9f2d02e327e63576017e187eff46d8d3fb1db"
@@ -204,7 +205,7 @@
       },
       "wake": {
         "flops": 45649852416,
-        "wall_s": 3.311,
+        "wall_s": 3.314,
         "epochs": [
           {
             "n": 10259,
@@ -220,18 +221,18 @@
       },
       "sleep": {
         "flops": 81919488000,
-        "wall_s": 0.925
+        "wall_s": 0.9
       }
     },
     {
       "task": 1,
       "prepare": {
         "flops": 16102195200,
-        "wall_s": 0.229
+        "wall_s": 0.233
       },
       "wake": {
         "flops": 43581124608,
-        "wall_s": 2.94,
+        "wall_s": 2.863,
         "epochs": [
           {
             "n": 9792,
@@ -247,7 +248,7 @@
       },
       "sleep": {
         "flops": 81919488000,
-        "wall_s": 0.941
+        "wall_s": 0.879
       }
     },
     {
@@ -258,7 +259,7 @@
       },
       "wake": {
         "flops": 40617572352,
-        "wall_s": 2.665,
+        "wall_s": 2.604,
         "epochs": [
           {
             "n": 9123,
@@ -274,7 +275,7 @@
       },
       "sleep": {
         "flops": 81919488000,
-        "wall_s": 1.106
+        "wall_s": 0.899
       }
     },
     {
@@ -285,7 +286,7 @@
       },
       "wake": {
         "flops": 43917791232,
-        "wall_s": 2.916,
+        "wall_s": 2.778,
         "epochs": [
           {
             "n": 9868,
@@ -301,7 +302,7 @@
       },
       "sleep": {
         "flops": 81919488000,
-        "wall_s": 0.929
+        "wall_s": 0.896
       }
     },
     {
@@ -312,7 +313,7 @@
       },
       "wake": {
         "flops": 42544545792,
-        "wall_s": 2.763,
+        "wall_s": 2.758,
         "epochs": [
           {
             "n": 9558,
@@ -328,7 +329,7 @@
       },
       "sleep": {
         "flops": 81919488000,
-        "wall_s": 0.895
+        "wall_s": 0.956
       }
     }
   ],
@@ -340,7 +341,7 @@
   "model_params": 269322,
   "final_trainable_params": 68362,
   "total_flops": 642010521600,
-  "peak_rss_mb": 499.7,
+  "peak_rss_mb": 499.9,
   "peak_cuda_mb": 0.0,
   "device": "cpu",
   "method_extras": {

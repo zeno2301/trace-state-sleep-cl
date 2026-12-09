@@ -104,6 +104,27 @@ split_mnist показал: температура по *сырым* оценк�
 2. fresh-task floor: текущая задача сохраняет долю ≥ 1/K в replay-бюджете.
 Регрессионные тесты: `tests/test_ggc.py::GateProbsRegressionTest`.
 
+**Аудит v2.0.2 (критическая валидация P1–P5, ДО основных серий — см.
+`AUDIT_GGC_V2_RU.md`).** Найденные и исправленные ошибки механизма:
+- **P1/E1:** штраф `c` в v2.0.0/2.0.1 измерялся по ВСЕМ seen-классам —
+  собственное улучшение группы гасило вред другим; теперь `c` только по
+  complement `O_k = seen − C_k` (`_seen_labels()`);
+- **P4/E2:** rollback восстанавливал state_dict без train/eval mode —
+  теперь полный (включая `pre_training`);
+- **P4/E3:** eviction мог опустить класс ниже `min_per_class` — per-class
+  cap жертв;
+- **P5/E4:** cosine-gate FLOPs не учитывались в overhead GUE — теперь
+  `FlopCounter` и в `_cosine_gate` (полная стоимость GUE в `ggc_gue_flops`).
+Плюс: audit log всех обращений контроллера к controller-val
+(`ggc_cv_access_log`), вынесен чистый `_select_from_gates` (тестируемость P1.4),
+`set_controller_val(..., seed=)` для stability-проверок.
+Результаты аудита: 82/82 теста (15 audit-тестов в `tests/test_ggc_audit.py`),
+P2: virtual gate vs реальное обновление — Pearson 0.928 / Spearman 0.925,
+stability при замене CV-субсета 0.999; P3: все сплиты disjoint/стратифицированы,
+test структурно изолирован (OVERALL ok=True). **Pilot v2.0.0/v2.0.1 выключен
+из выводов; confirmatory серии — только под замороженным v2.0.2.**
+Прегистрация primary outcome + критерий успеха — в `AUDIT_GGC_V2_RU.md` §P5.5.
+
 **Rollback:** pre = acc_V(θ; старые задачи); после реального сна, если
 acc_V(θ_new; старые) < pre − τ_rb → θ ← чекпоинт (событие логируется).
 

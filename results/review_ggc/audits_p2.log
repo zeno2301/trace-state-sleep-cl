@@ -1,0 +1,29 @@
+  20/100 groups done
+  40/100 groups done
+  60/100 groups done
+  80/100 groups done
+  100/100 groups done
+Traceback (most recent call last):
+  File "/home/user/trace-state-sleep-cl/ggc_gue_validation.py", line 266, in <module>
+    main()
+  File "/home/user/trace-state-sleep-cl/ggc_gue_validation.py", line 203, in main
+    tr2, val2, ctrl2, _ = split_train_validation_controller(tr2, 0.1, 0.1, 2026)
+                                                            ^^^
+UnboundLocalError: cannot access local variable 'tr2' where it is not associated with a value
+  20/100 groups done
+  40/100 groups done
+  60/100 groups done
+  80/100 groups done
+  100/100 groups done
+== P2 GUE validity ==
+  virtual_gate_vs_measured_gate: pearson=0.928 spearman=0.925
+  virtual_u_vs_measured_benefit: pearson=0.988 spearman=0.940
+  virtual_c_vs_measured_harm: pearson=0.995 spearman=0.955
+  cosine_gate_vs_measured_gate: pearson=0.712 spearman=0.503
+  virtual_gate_mae=1.8671
+  virtual_gate_rmse=2.0641
+  virtual_u_mae=1.8927
+  cosine_gate_mae=7.4637
+  accept agreement=1.000 (virtual 1.00 vs measured 1.00)
+  stability(spearman)=0.999 sign_flip=0.000
+-> /home/user/trace-state-sleep-cl/results/review_ggc/audits/gue_validation.json
