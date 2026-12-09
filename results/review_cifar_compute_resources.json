@@ -1,0 +1,161 @@
+{
+  "dataset": "split_cifar100",
+  "split": "validation",
+  "n_tasks": 4,
+  "groups": [
+    {
+      "method": "adaptive",
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "acc_mean": 0.0999,
+      "acc_sample_sd": 0.01892881401461803,
+      "acc_bootstrap_95_ci": [
+        0.0838,
+        0.1121
+      ],
+      "flops_mean": 600635940864,
+      "allocated_bytes_mean": 879584,
+      "capacity_mean": 200,
+      "runs": [
+        {
+          "path": "results/review_cifar_budget/adaptive_split_cifar100_seed0.json",
+          "seed": 0,
+          "acc": 0.112,
+          "tag": "",
+          "out_dir": "results/review_cifar_budget",
+          "total_flops": 600635940864,
+          "allocated_bytes": 879584,
+          "buffer_capacity": 200
+        },
+        {
+          "path": "results/review_cifar_budget/adaptive_split_cifar100_seed1.json",
+          "seed": 1,
+          "acc": 0.103,
+          "tag": "",
+          "out_dir": "results/review_cifar_budget",
+          "total_flops": 600635940864,
+          "allocated_bytes": 879584,
+          "buffer_capacity": 200
+        },
+        {
+          "path": "results/review_cifar_budget/adaptive_split_cifar100_seed2.json",
+          "seed": 2,
+          "acc": 0.1005,
+          "tag": "",
+          "out_dir": "results/review_cifar_budget",
+          "total_flops": 600635940864,
+          "allocated_bytes": 879584,
+          "buffer_capacity": 200
+        },
+        {
+          "path": "results/review_cifar_budget/adaptive_split_cifar100_seed3.json",
+          "seed": 3,
+          "acc": 0.116,
+          "tag": "",
+          "out_dir": "results/review_cifar_budget",
+          "total_flops": 600635940864,
+          "allocated_bytes": 879584,
+          "buffer_capacity": 200
+        },
+        {
+          "path": "results/review_cifar_budget/adaptive_split_cifar100_seed4.json",
+          "seed": 4,
+          "acc": 0.068,
+          "tag": "",
+          "out_dir": "results/review_cifar_budget",
+          "total_flops": 600635940864,
+          "allocated_bytes": 879584,
+          "buffer_capacity": 200
+        }
+      ]
+    },
+    {
+      "method": "derpp_joint",
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "acc_mean": 0.0518,
+      "acc_sample_sd": 0.002970690155502589,
+      "acc_bootstrap_95_ci": [
+        0.0498,
+        0.054400000000000004
+      ],
+      "flops_mean": 600833932800,
+      "allocated_bytes_mean": 876576,
+      "capacity_mean": 138,
+      "runs": [
+        {
+          "path": "results/review_cifar_compute/derpp_joint_split_cifar100_seed0.json",
+          "seed": 0,
+          "acc": 0.05,
+          "tag": "",
+          "out_dir": "results/review_cifar_compute",
+          "total_flops": 600833932800,
+          "allocated_bytes": 876576,
+          "buffer_capacity": 138
+        },
+        {
+          "path": "results/review_cifar_compute/derpp_joint_split_cifar100_seed1.json",
+          "seed": 1,
+          "acc": 0.0565,
+          "tag": "",
+          "out_dir": "results/review_cifar_compute",
+          "total_flops": 600833932800,
+          "allocated_bytes": 876576,
+          "buffer_capacity": 138
+        },
+        {
+          "path": "results/review_cifar_compute/derpp_joint_split_cifar100_seed2.json",
+          "seed": 2,
+          "acc": 0.0495,
+          "tag": "",
+          "out_dir": "results/review_cifar_compute",
+          "total_flops": 600833932800,
+          "allocated_bytes": 876576,
+          "buffer_capacity": 138
+        },
+        {
+          "path": "results/review_cifar_compute/derpp_joint_split_cifar100_seed3.json",
+          "seed": 3,
+          "acc": 0.05,
+          "tag": "",
+          "out_dir": "results/review_cifar_compute",
+          "total_flops": 600833932800,
+          "allocated_bytes": 876576,
+          "buffer_capacity": 138
+        },
+        {
+          "path": "results/review_cifar_compute/derpp_joint_split_cifar100_seed4.json",
+          "seed": 4,
+          "acc": 0.053,
+          "tag": "",
+          "out_dir": "results/review_cifar_compute",
+          "total_flops": 600833932800,
+          "allocated_bytes": 876576,
+          "buffer_capacity": 138
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Exploratory validation results, not a matched full-resource or causal comparison.",
+    "FLOPs are approximate; evaluation and several operations are excluded.",
+    "Allocated buffer tensor bytes exclude model, optimizer and other process memory.",
+    "Joint, if included, has access to all selected training data.",
+    "Bootstrap intervals are descriptive and not corrected for multiple comparisons."
+  ],
+  "allowed_configuration_differences": [
+    "buffer_size",
+    "method",
+    "replay_batch"
+  ]
+}

@@ -1,0 +1,206 @@
+{
+  "cfg": {
+    "method": "adaptive",
+    "ewc_lambda": 1000.0,
+    "der_alpha": 0.5,
+    "der_beta": 0.5,
+    "dataset": "split_mnist",
+    "seed": 4,
+    "out_dir": "results/review_thresholds",
+    "validation_fraction": 0.2,
+    "split_seed": 2026,
+    "task_indices": [
+      0,
+      1
+    ],
+    "eval_split": "validation",
+    "strict_determinism": true,
+    "epochs": 1,
+    "batch_size": 128,
+    "lr": 0.01,
+    "hidden": 64,
+    "encoder_lr_scale": 0.0,
+    "wake_replay": true,
+    "wake_replay_batch": 50,
+    "sleep_dark": 0.0,
+    "wake_dark": 0.0,
+    "dark_loss": "mse",
+    "freeze_encoder": false,
+    "buffer_size": 200,
+    "buffer_budget_bytes": null,
+    "replay_batch": 50,
+    "sleep_steps": 10,
+    "sleep_lr": 0.005,
+    "sleep_batch": 128,
+    "sleep_mode": "full",
+    "score_lambda": 0.5,
+    "score_mu": 0.0,
+    "score_tau": 1.0,
+    "score_eps": 0.1,
+    "score_scope": "task",
+    "score_beta": 0.3,
+    "score_task_tau": 1.0,
+    "score_mode": "both",
+    "adaptive_theta": 0.65,
+    "adaptive_floor": 0.0,
+    "cpu": true,
+    "tag": "theta0.65_floor0.0"
+  },
+  "acc_matrix": [
+    [
+      0.9968416896960126,
+      0.0
+    ],
+    [
+      0.9324911172522701,
+      0.6993382961124897
+    ]
+  ],
+  "metrics": {
+    "acc": 0.8159147066823799,
+    "bwt": -0.06435057244374254,
+    "forgetting": 0.06435057244374254,
+    "plasticity": 0.8480899929042511
+  },
+  "evaluation_split": "validation",
+  "task_definition": {
+    "kind": "flat",
+    "in_dim": 784,
+    "n_classes": 10,
+    "n_tasks": 2,
+    "original_task_indices": [
+      0,
+      1
+    ]
+  },
+  "split_manifest": [
+    {
+      "train_count": 10132,
+      "validation_count": 2533,
+      "train_local_indices_sha256": "9330b9659cccddc57a362a7333b71efe76c5cd6bc8c133ac5355397939f76bf0",
+      "validation_local_indices_sha256": "47a21793e262bb02b0970595752aded5dd221fd69267951e5096f54411fd7e07"
+    },
+    {
+      "train_count": 9671,
+      "validation_count": 2418,
+      "train_local_indices_sha256": "6ecf07c3542c225d12685c091ecec64434dec8dc1ef316bea8698a4c0162810e",
+      "validation_local_indices_sha256": "cb6ef83f40b2c3bb4c2aff82d35e3fe5588c9aa271ac1c7956c0f2019f8baae8"
+    }
+  ],
+  "environment": {
+    "python": "3.11.2 (main, Apr  8 2026, 01:58:00) [GCC 12.2.0]",
+    "platform": "Linux-6.1.158+-x86_64-with-glibc2.36",
+    "processor": "",
+    "torch": "2.2.2+cu121",
+    "torchvision": "0.17.2+cu121",
+    "numpy": "1.26.4",
+    "cuda_runtime": "12.1",
+    "cudnn": 8902,
+    "device": "cpu",
+    "gpu": null,
+    "torch_threads": 1,
+    "deterministic_algorithms": true,
+    "deterministic_warn_only": false,
+    "git_commit": "a680e62baefc0e08c11e70e422ce232c12bd4244",
+    "git_tracked_dirty": true,
+    "source_sha256": {
+      "train.py": "02ed970c3062a03fe68ccca86d344185574b6bef879b6f5dba3e222a24c6a16d",
+      "src/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "src/budget.py": "fe9d5bae8b2b27e5c563a877154a140ce5b91978ccf3099cca4e0b5f56575496",
+      "src/buffers.py": "849d662426364e2091a6b5b8d3d15ff37e64ddf8a9279f7a77fd035afdb12899",
+      "src/data.py": "059357ac1ad2dab82efa4a329da09d3f41eee52e28a03230fe541ca53c44c35a",
+      "src/instrumentation.py": "10184e1ad019a9216c2344ce48d347e41d32b06f8e6c10065b8c9d0d64fe07e6",
+      "src/methods.py": "a1e427cf435c34a6a45290d535d49495f2d86e0a0d46bc9dc8b45dbc5ff86857",
+      "src/metrics.py": "643a4c70898a1a3c47234e54571fbc97df27a8a979b6b2fcc2827b7a1debdbce",
+      "src/models.py": "8cff0ae0d0f15161fbfd3ed1593cab7adac2ae82e96a91cb236043dbe0b6de9f",
+      "src/runner.py": "02586724587043001586208c9f547c1d49089498ea24b6a48afab2f8ce507416"
+    }
+  },
+  "phases": [
+    {
+      "task": 0,
+      "prepare": {
+        "flops": 0,
+        "wall_s": 0.0
+      },
+      "wake": {
+        "flops": 6394192896,
+        "wall_s": 2.184
+      },
+      "sleep": {
+        "flops": 62515200,
+        "wall_s": 0.013
+      }
+    },
+    {
+      "task": 1,
+      "prepare": {
+        "flops": 1175519232,
+        "wall_s": 0.146
+      },
+      "wake": {
+        "flops": 6211500288,
+        "wall_s": 1.966
+      },
+      "sleep": {
+        "flops": 62515200,
+        "wall_s": 0.011
+      }
+    }
+  ],
+  "buffer_bytes": 17056,
+  "buffer_allocated_tensor_bytes": 17056,
+  "buffer_budget_plan": null,
+  "buffer_count": 200,
+  "buffer_capacity": 200,
+  "model_params": 55050,
+  "final_trainable_params": 4810,
+  "total_flops": 13906242816,
+  "peak_rss_mb": 499.1,
+  "peak_cuda_mb": 0.0,
+  "device": "cpu",
+  "method_extras": {
+    "trace": [
+      {
+        "task": 0,
+        "n_old": 0,
+        "n_fresh": 200,
+        "fresh_loss_mean": 0.0027
+      },
+      {
+        "task": 1,
+        "n_old": 98,
+        "n_fresh": 102,
+        "old_loss_mean": 0.1383,
+        "old_loss_std": 0.717,
+        "old_sat10": 0.0,
+        "old_sat3": 0.0102,
+        "old_snr": 5.1849,
+        "damage_mean": 0.135,
+        "damage_std": 0.6921,
+        "damage_snr": 5.1279,
+        "fresh_loss_mean": 0.7465
+      }
+    ],
+    "decisions": [
+      {
+        "task": 0,
+        "sat10": 0.0,
+        "loss_mean": 0.0,
+        "sleep_policy": "uniform",
+        "encoder": "freeze",
+        "fresh_loss": 0.0027,
+        "probe_loss": null
+      },
+      {
+        "task": 1,
+        "sat10": 0.0,
+        "loss_mean": 0.1383,
+        "sleep_policy": "uniform",
+        "encoder": "freeze",
+        "fresh_loss": 0.7465,
+        "probe_loss": 0.4774
+      }
+    ]
+  }
+}

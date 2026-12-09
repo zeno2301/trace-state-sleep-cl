@@ -2,7 +2,9 @@
 
 Conventions:
   - MACs counted for nn.Linear and nn.Conv2d forward passes while the counter is active.
-  - Training FLOPs ~= 6 * MACs  (1x forward + ~2x backward, 2 flops per MAC).
+  - Estimated FLOPs = 6 * MACs (1x forward + ~2x backward, 2 flops per MAC).
+    This approximation also counts forward-only and frozen-layer operations at
+    the training multiplier. It is not a precise profiler.
   - Peak RSS from /proc/self/status (VmHWM); CUDA peak via torch.cuda when available.
 """
 from __future__ import annotations

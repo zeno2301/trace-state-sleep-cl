@@ -1,0 +1,8 @@
+{
+  "comparisons": [
+    {"name": "adaptive minus uniform", "a": ["results/review_cifar_baselines/adaptive_split_cifar100_seed*.json"], "b": ["results/review_cifar_baselines/uniform_sleep_split_cifar100_seed*.json"], "allow_difference": ["method"]},
+    {"name": "DER++ combined minus legacy two-step", "a": ["results/review_cifar_baselines/derpp_joint_split_cifar100_seed*.json"], "b": ["results/review_cifar_baselines/derpp_split_cifar100_seed*.json"], "allow_difference": ["method"]},
+    {"name": "adaptive minus DER++ combined", "a": ["results/review_cifar_baselines/adaptive_split_cifar100_seed*.json"], "b": ["results/review_cifar_baselines/derpp_joint_split_cifar100_seed*.json"], "allow_difference": ["method"]},
+    {"name": "joint minus DER++ combined", "a": ["results/review_cifar_baselines/joint_split_cifar100_seed*.json"], "b": ["results/review_cifar_baselines/derpp_joint_split_cifar100_seed*.json"], "allow_difference": ["method"]}
+  ]
+}

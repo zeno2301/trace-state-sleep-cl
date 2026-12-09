@@ -1,0 +1,359 @@
+{
+  "cfg": {
+    "method": "derpp",
+    "ewc_lambda": 1000.0,
+    "der_alpha": 0.5,
+    "der_beta": 0.5,
+    "dataset": "split_cifar100",
+    "cifar100_png_root": "data/cifar100-images",
+    "cifar100_png_manifest": "docs/cifar100_export_verification.json",
+    "seed": 0,
+    "out_dir": "results/review_cifar_baselines",
+    "validation_fraction": 0.2,
+    "split_seed": 2026,
+    "task_indices": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "eval_split": "validation",
+    "strict_determinism": true,
+    "epochs": 1,
+    "batch_size": 128,
+    "lr": 0.01,
+    "hidden": 32,
+    "encoder_lr_scale": 0.0,
+    "wake_replay": true,
+    "wake_replay_batch": 50,
+    "sleep_dark": 0.5,
+    "wake_dark": 0.0,
+    "dark_loss": "kl",
+    "freeze_encoder": false,
+    "buffer_size": 200,
+    "buffer_budget_bytes": null,
+    "replay_batch": 50,
+    "sleep_steps": 10,
+    "sleep_lr": 0.005,
+    "sleep_batch": 128,
+    "sleep_mode": "full",
+    "score_lambda": 0.5,
+    "score_mu": 0.0,
+    "score_tau": 1.0,
+    "score_eps": 0.1,
+    "score_scope": "task",
+    "score_beta": 0.3,
+    "score_task_tau": 1.0,
+    "score_mode": "both",
+    "adaptive_theta": 0.65,
+    "adaptive_floor": 0.05,
+    "cpu": true,
+    "tag": ""
+  },
+  "acc_matrix": [
+    [
+      0.392,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.2,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.2,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.226
+    ]
+  ],
+  "metrics": {
+    "acc": 0.0565,
+    "bwt": -0.264,
+    "forgetting": 0.264,
+    "plasticity": 0.2545
+  },
+  "evaluation_split": "validation",
+  "task_definition": {
+    "kind": "image",
+    "in_dim": 3072,
+    "n_classes": 100,
+    "n_tasks": 4,
+    "data_source": "third-party-cifar100-png-export",
+    "class_names": [
+      "apple",
+      "aquarium_fish",
+      "baby",
+      "bear",
+      "beaver",
+      "bed",
+      "bee",
+      "beetle",
+      "bicycle",
+      "bottle",
+      "bowl",
+      "boy",
+      "bridge",
+      "bus",
+      "butterfly",
+      "camel",
+      "can",
+      "castle",
+      "caterpillar",
+      "cattle",
+      "chair",
+      "chimpanzee",
+      "clock",
+      "cloud",
+      "cockroach",
+      "couch",
+      "crab",
+      "crocodile",
+      "cup",
+      "dinosaur",
+      "dolphin",
+      "elephant",
+      "flatfish",
+      "forest",
+      "fox",
+      "girl",
+      "hamster",
+      "house",
+      "kangaroo",
+      "keyboard",
+      "lamp",
+      "lawn_mower",
+      "leopard",
+      "lion",
+      "lizard",
+      "lobster",
+      "man",
+      "maple_tree",
+      "motorcycle",
+      "mountain",
+      "mouse",
+      "mushroom",
+      "oak_tree",
+      "orange",
+      "orchid",
+      "otter",
+      "palm_tree",
+      "pear",
+      "pickup_truck",
+      "pine_tree",
+      "plain",
+      "plate",
+      "poppy",
+      "porcupine",
+      "possum",
+      "rabbit",
+      "raccoon",
+      "ray",
+      "road",
+      "rocket",
+      "rose",
+      "sea",
+      "seal",
+      "shark",
+      "shrew",
+      "skunk",
+      "skyscraper",
+      "snail",
+      "snake",
+      "spider",
+      "squirrel",
+      "streetcar",
+      "sunflower",
+      "sweet_pepper",
+      "table",
+      "tank",
+      "telephone",
+      "television",
+      "tiger",
+      "tractor",
+      "train",
+      "trout",
+      "tulip",
+      "turtle",
+      "wardrobe",
+      "whale",
+      "willow_tree",
+      "wolf",
+      "woman",
+      "worm"
+    ],
+    "data_manifest_sha256": "6cabb202e1e4d54514d0057be8701c9959b441d91755557fda0472ac0038cf8c",
+    "data_pixel_manifest_sha256": {
+      "train": "7003532617a70463c1e8aac4a5419eec05f299049b283936fcd936be012cb593",
+      "test": "bf30ef927edafdebfbdb413db4cd5e9b63eb6be31f020ee2d951c2b3f2bc31a4"
+    },
+    "data_manifest_note": "recorded manifest; export pixels were not revalidated in this run",
+    "original_task_indices": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "split_manifest": [
+    {
+      "train_count": 2000,
+      "validation_count": 500,
+      "split_method": "group-decoded-rgb-sha256",
+      "train_local_indices_sha256": "bc42f37ad40872a2aae090eff0d0db80dbcb778db73e00cd8793859a684504a7",
+      "validation_local_indices_sha256": "6182cfa5383402b5a317bd1036be064a9bb227f87423a8f8b6814f562fc30349"
+    },
+    {
+      "train_count": 2000,
+      "validation_count": 500,
+      "split_method": "group-decoded-rgb-sha256",
+      "train_local_indices_sha256": "18ab5dacd36f21cf2b2e3bd98be6afbdcd34c124f47c2f7f974895312c4ab36b",
+      "validation_local_indices_sha256": "41d11b10080ce2e8ab7b82ab8108137ab3b2d5494621b090a10d8274a7e97529"
+    },
+    {
+      "train_count": 2000,
+      "validation_count": 500,
+      "split_method": "group-decoded-rgb-sha256",
+      "train_local_indices_sha256": "3bfc718251e6b7ccaa0396f1f06b3f85b651791a768997a1c94f9e2c5b947cb8",
+      "validation_local_indices_sha256": "c74fe1978a10474f7fd50f943d4482a2c10ace2ad95995fd9feb65771b0708bf"
+    },
+    {
+      "train_count": 2000,
+      "validation_count": 500,
+      "split_method": "group-decoded-rgb-sha256",
+      "train_local_indices_sha256": "0eb080741f4d3c0210c724c918b3bbf222623d7b674cd38ab3f7a4a5343cdd3e",
+      "validation_local_indices_sha256": "3489394742d8234c216c93d00dbf2af83cf37e53dbb02ba3f9ec2514295c6912"
+    }
+  ],
+  "environment": {
+    "python": "3.11.2 (main, Apr  8 2026, 01:58:00) [GCC 12.2.0]",
+    "platform": "Linux-6.1.158+-x86_64-with-glibc2.36",
+    "processor": "",
+    "torch": "2.2.2+cu121",
+    "torchvision": "0.17.2+cu121",
+    "numpy": "1.26.4",
+    "cuda_runtime": "12.1",
+    "cudnn": 8902,
+    "device": "cpu",
+    "gpu": null,
+    "torch_threads": 1,
+    "deterministic_algorithms": true,
+    "deterministic_warn_only": false,
+    "git_commit": "a680e62baefc0e08c11e70e422ce232c12bd4244",
+    "git_tracked_dirty": true,
+    "source_sha256": {
+      "train.py": "689a79a454242795f2cd77b6b897756634294e9452a374e19801ad57a3b90efa",
+      "src/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "src/budget.py": "2e914796dcc7b29f7e0453e906d46374b7a311d6e32554d6487bff46c22f5b66",
+      "src/buffers.py": "849d662426364e2091a6b5b8d3d15ff37e64ddf8a9279f7a77fd035afdb12899",
+      "src/data.py": "090feb04e6292889d806eb49d5ad7dd03599c7d53168ea878f37b895f0740311",
+      "src/instrumentation.py": "10184e1ad019a9216c2344ce48d347e41d32b06f8e6c10065b8c9d0d64fe07e6",
+      "src/methods.py": "e4932f191abb12c023566c1ea42e06fed47936fcae31074ed77494675d691a26",
+      "src/metrics.py": "643a4c70898a1a3c47234e54571fbc97df27a8a979b6b2fcc2827b7a1debdbce",
+      "src/models.py": "8cff0ae0d0f15161fbfd3ed1593cab7adac2ae82e96a91cb236043dbe0b6de9f",
+      "src/runner.py": "9bba875fccfddaed21c94adf63333f580e42114396d4ccb1f292a22614933682"
+    }
+  },
+  "phases": [
+    {
+      "task": 0,
+      "prepare": {
+        "flops": 0,
+        "wall_s": 0.0
+      },
+      "wake": {
+        "flops": 96408883200,
+        "wall_s": 5.421,
+        "epochs": [
+          {
+            "n": 2000,
+            "fresh_ce": 3.2730242166519163,
+            "fresh_accuracy": 0.1465
+          }
+        ]
+      },
+      "sleep": null
+    },
+    {
+      "task": 1,
+      "prepare": {
+        "flops": 0,
+        "wall_s": 0.0
+      },
+      "wake": {
+        "flops": 96408883200,
+        "wall_s": 4.944,
+        "epochs": [
+          {
+            "n": 2000,
+            "fresh_ce": 4.079032148361206,
+            "fresh_accuracy": 0.0505
+          }
+        ]
+      },
+      "sleep": null
+    },
+    {
+      "task": 2,
+      "prepare": {
+        "flops": 0,
+        "wall_s": 0.0
+      },
+      "wake": {
+        "flops": 96408883200,
+        "wall_s": 5.548,
+        "epochs": [
+          {
+            "n": 2000,
+            "fresh_ce": 4.545897018432617,
+            "fresh_accuracy": 0.014
+          }
+        ]
+      },
+      "sleep": null
+    },
+    {
+      "task": 3,
+      "prepare": {
+        "flops": 0,
+        "wall_s": 0.0
+      },
+      "wake": {
+        "flops": 96408883200,
+        "wall_s": 5.145,
+        "epochs": [
+          {
+            "n": 2000,
+            "fresh_ce": 3.9322577991485597,
+            "fresh_accuracy": 0.055
+          }
+        ]
+      },
+      "sleep": null
+    }
+  ],
+  "buffer_bytes": 1270400,
+  "buffer_allocated_tensor_bytes": 1270400,
+  "buffer_budget_plan": null,
+  "buffer_count": 200,
+  "buffer_capacity": 200,
+  "model_params": 154852,
+  "final_trainable_params": 154852,
+  "total_flops": 385635532800,
+  "peak_rss_mb": 702.1,
+  "peak_cuda_mb": 0.0,
+  "device": "cpu",
+  "method_extras": {
+    "der_alpha": 0.5,
+    "der_beta": 0.5
+  }
+}

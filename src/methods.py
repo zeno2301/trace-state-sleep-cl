@@ -37,6 +37,24 @@ class BaseMethod:
         self.cfg = cfg
         self.model = model
         self.device = device
+        self.wake_epochs = []
+
+    def _begin_epoch(self):
+        self._epoch_loss = 0.0
+        self._epoch_correct = 0
+        self._epoch_count = 0
+
+    def _record_fresh(self, logits, labels, loss):
+        n = labels.numel()
+        self._epoch_loss += float(loss.detach()) * n
+        self._epoch_correct += int((logits.detach().argmax(1) == labels).sum())
+        self._epoch_count += n
+
+    def _end_epoch(self):
+        if self._epoch_count:
+            self.wake_epochs.append(dict(n=self._epoch_count,
+                                         fresh_ce=self._epoch_loss / self._epoch_count,
+                                         fresh_accuracy=self._epoch_correct / self._epoch_count))
 
     def before_task(self, t: int, loader=None) -> None:
         pass
@@ -53,6 +71,22 @@ class BaseMethod:
     def buffer_bytes(self) -> int:
         return 0
 
+    def allocated_buffer_tensor_bytes(self) -> int:
+        """Allocated tensor storage, including unused capacity and logits.
+
+        Excludes Python/object overhead, RNG state, allocator overhead, model and
+        optimizer. Count each underlying storage only once.
+        """
+        buffer = getattr(self, "buffer", None)
+        if buffer is None:
+            return 0
+        storages = {}
+        for value in vars(buffer).values():
+            if isinstance(value, torch.Tensor):
+                storage = value.untyped_storage()
+                storages[(str(value.device), storage.data_ptr())] = storage.nbytes()
+        return sum(storages.values())
+
     def extras(self) -> dict:
         return {}
 
@@ -66,12 +100,18 @@ class FineTune(BaseMethod):
         cfg = self.cfg
         opt = SGD(self._trainable(), lr=cfg.lr, momentum=0.9)
         self.model.train()
+        self.wake_epochs = []
         for _ in range(cfg.epochs):
+            self._begin_epoch()
             for batch in loader:
                 x, y = batch[0].to(self.device), batch[1].to(self.device)
                 opt.zero_grad()
-                F.cross_entropy(self.model(x), y).backward()
+                out = self.model(x)
+                loss = F.cross_entropy(out, y)
+                self._record_fresh(out, y, loss)
+                loss.backward()
                 opt.step()
+            self._end_epoch()
 
 
 class ExperienceReplay(BaseMethod):
@@ -83,6 +123,10 @@ class ExperienceReplay(BaseMethod):
         super().__init__(cfg, model, device)
         self.buffer: RawBuffer | None = None
 
+    def before_task(self, t: int, loader=None) -> None:
+        if t > 0 and bool(getattr(self.cfg, "freeze_encoder", False)):
+            freeze_below_replay(self.model)
+
     def _ensure_buffer(self, x: torch.Tensor) -> None:
         if self.buffer is None:
             self.buffer = RawBuffer(
@@ -93,14 +137,19 @@ class ExperienceReplay(BaseMethod):
         cfg = self.cfg
         opt = SGD(self._trainable(), lr=cfg.lr, momentum=0.9)
         self.model.train()
+        self.wake_epochs = []
         for _ in range(cfg.epochs):
+            self._begin_epoch()
             for batch in loader:
                 x, y = batch[0].to(self.device), batch[1].to(self.device)
                 self._ensure_buffer(x)
 
                 # fresh step
                 opt.zero_grad()
-                F.cross_entropy(self.model(x), y).backward()
+                out = self.model(x)
+                loss = F.cross_entropy(out, y)
+                self._record_fresh(out, y, loss)
+                loss.backward()
                 opt.step()
                 self.buffer.add(x, y)
 
@@ -111,6 +160,7 @@ class ExperienceReplay(BaseMethod):
                     opt.zero_grad()
                     F.cross_entropy(self.model(rx), ry).backward()
                     opt.step()
+            self._end_epoch()
 
     def buffer_bytes(self) -> int:
         return self.buffer.nbytes() if self.buffer is not None else 0
@@ -139,17 +189,22 @@ class EWC(BaseMethod):
         opt = SGD([p for _, p in named], lr=cfg.lr, momentum=0.9)
         self.model.train()
         lam = self._lambda
+        self.wake_epochs = []
         for _ in range(cfg.epochs):
+            self._begin_epoch()
             for batch in loader:
                 x, y = batch[0].to(self.device), batch[1].to(self.device)
                 opt.zero_grad()
-                loss = F.cross_entropy(self.model(x), y)
+                out = self.model(x)
+                loss = F.cross_entropy(out, y)
+                self._record_fresh(out, y, loss)
                 if self._ewc_on:
                     for n, p in named:
                         if n in self._fisher:
                             loss = loss + 0.5 * lam * (self._fisher[n] * (p - anchor[n]) ** 2).sum()
                 loss.backward()
                 opt.step()
+            self._end_epoch()
         # empirical Fisher for the NEXT task (one pass, capped at 100 batches).
         # Restore the global RNG afterwards: the extra shuffled-epoch iteration
         # would otherwise shift every later task's data order (protocol noise).
@@ -188,9 +243,12 @@ class EWC(BaseMethod):
 
 
 class DERpp(BaseMethod):
-    """Dark Experience Replay++ (Buzzega 2020): interleaved with the SAME
-    two-step structure as ER; replay step replaces CE with
-    alpha * MSE(logits, stored_logits) + beta * CE(labels)."""
+    """Legacy DER++-inspired variant: separate fresh and replay optimizer steps.
+
+    A single replay batch supplies both MSE and CE terms. This differs from the
+    combined objective and independent replay draws in Buzzega et al. (2020).
+    See DERppJoint for an objective-aligned alternative.
+    """
 
     name = "derpp"
     has_sleep = False
@@ -218,14 +276,18 @@ class DERpp(BaseMethod):
         cfg = self.cfg
         opt = SGD(self._trainable(), lr=cfg.lr, momentum=0.9)
         self.model.train()
+        self.wake_epochs = []
         for _ in range(cfg.epochs):
+            self._begin_epoch()
             for batch in loader:
                 x, y = batch[0].to(self.device), batch[1].to(self.device)
                 self._ensure_buffer(x)
                 # fresh step (CE) — store this forward's logits as dark targets
                 opt.zero_grad()
                 out = self.model(x)
-                F.cross_entropy(out, y).backward()
+                fresh_loss = F.cross_entropy(out, y)
+                self._record_fresh(out, y, fresh_loss)
+                fresh_loss.backward()
                 opt.step()
                 self.buffer.add(x, y, out.detach())
                 # interleaved replay step: alpha*MSE + beta*CE
@@ -241,6 +303,7 @@ class DERpp(BaseMethod):
                         loss = self._alpha * F.mse_loss(out_r, rz) + self._beta * F.cross_entropy(out_r, ry)
                         loss.backward()
                         opt.step()
+            self._end_epoch()
 
     def buffer_bytes(self) -> int:
         b = self.buffer.nbytes() if self.buffer is not None else 0
@@ -250,6 +313,44 @@ class DERpp(BaseMethod):
 
     def extras(self) -> dict:
         return dict(der_alpha=self._alpha, der_beta=self._beta)
+
+
+class DERppJoint(DERpp):
+    """DER++ objective with one combined step and two independent replay draws.
+
+    Reservoir logits are saved before the update and samples inserted after it.
+    Storage precision, optimizer and evaluation protocol remain this project's
+    choices, so this is not an exact reproduction of published experiments.
+    """
+
+    name = "derpp_joint"
+
+    def wake(self, loader) -> None:
+        cfg = self.cfg
+        opt = SGD(self._trainable(), lr=cfg.lr, momentum=0.9)
+        self.model.train()
+        self.wake_epochs = []
+        for _ in range(cfg.epochs):
+            self._begin_epoch()
+            for x, y, *_ in loader:
+                x, y = x.to(self.device), y.to(self.device)
+                self._ensure_buffer(x)
+                opt.zero_grad()
+                out = self.model(x)
+                fresh_loss = F.cross_entropy(out, y)
+                self._record_fresh(out, y, fresh_loss)
+                loss = fresh_loss
+                if self.buffer.n:
+                    rx, _, rz = self.buffer.sample_with_logits(cfg.replay_batch)
+                    cx, cy = self.buffer.sample(cfg.replay_batch)
+                    pred_logits = self.model(rx.to(self.device).float())
+                    pred_labels = self.model(cx.to(self.device).float())
+                    loss = (loss + self._alpha * F.mse_loss(pred_logits, rz.to(self.device).float())
+                            + self._beta * F.cross_entropy(pred_labels, cy.to(self.device)))
+                loss.backward()
+                opt.step()
+                self.buffer.add(x, y, out.detach())
+            self._end_epoch()
 
 
 class SleepBase(BaseMethod):
@@ -310,11 +411,16 @@ class SleepBase(BaseMethod):
         do_replay = bool(getattr(cfg, "wake_replay", False)) and self.buffer is not None
         rb = int(getattr(cfg, "wake_replay_batch", 50))
         self.model.train()
+        self.wake_epochs = []
         for _ in range(cfg.epochs):
+            self._begin_epoch()
             for batch in loader:
                 x, y = batch[0].to(self.device), batch[1].to(self.device)
                 opt.zero_grad()
-                F.cross_entropy(self.model(x), y).backward()
+                out = self.model(x)
+                fresh_loss = F.cross_entropy(out, y)
+                self._record_fresh(out, y, fresh_loss)
+                fresh_loss.backward()
                 opt.step()
                 # Latent replay DURING wake (Pellegrini): interleaved upper-only
                 # step on stored latents keeps old-class rows alive so the sleep
@@ -340,6 +446,7 @@ class SleepBase(BaseMethod):
                             loss = F.cross_entropy(out_r, yb.to(self.device))
                         loss.backward()
                         opt.step()
+            self._end_epoch()
         # hippocampal encoding pass with the SETTLED encoder (avoids stale
         # latents: mid-training features would not match the final encoder)
         dark_on = (float(getattr(cfg, "sleep_dark", 0.0)) > 0
@@ -680,14 +787,12 @@ class Adaptive(BTS):
     """H3 controller: chooses the sleep policy (uniform vs targeted) and the
     encoder rule (freeze vs slow) from the measured trace state.
 
-    Rules (derived from the retro-analysis, karkas_issledovaniya.md §3.1):
-      sleep:   sat10 > 0.8 or loss_mean > 15  -> uniform  (targeting is harmful
-               when the trace is saturated; gain = uniform-bts = +0.075 avg)
-               otherwise                       -> targeted (BTS scoring)
-      encoder: plasticity stall — fresh_loss_mean after a wake with a frozen
-               encoder > STALL_TAU -> use slow encoder (x0.1) from the next
-               task on (latent-aging tradeoff; needed in Domain-IL)
-    Decisions are logged in extras()['decisions'] for the paper's audit trail.
+    Empirical rules select uniform sleep when saturation exceeds theta, is at
+    or below the floor, old loss exceeds 15, there are no old traces, the
+    encoder is slow, or the buffer size gate is triggered; otherwise they use
+    targeted sleep. A pre-wake probe at task 1 can select a slow encoder unless
+    wake replay is enabled. The thresholds are not universal guarantees.
+    Decisions are logged in extras()['decisions'] for the audit trail.
     """
 
     name = "adaptive"
@@ -776,7 +881,9 @@ class Adaptive(BTS):
         # theta calibrated on the 5-seed transition cells (§3.2): gain
         # zero-crossing sat10 ≈ 0.65 (0.637 -> bts +0.015; 0.745 -> uniform
         # +0.118). Below theta targeting is allowed, above it is banned.
-        use_uniform = (n_old == 0) or (sat > 0.65) or (lm > 15.0) or self._use_slow
+        theta = float(getattr(self.cfg, "adaptive_theta", 0.65))
+        floor = float(getattr(self.cfg, "adaptive_floor", 0.05))
+        use_uniform = (n_old == 0) or (sat > theta) or (lm > 15.0) or self._use_slow
         # v1.4 sample-size gate: targeted scoring needs enough exemplars per
         # class in the buffer; with <10/class (split_cifar100: 500/100=5) it
         # ranks pure noise and destabilizes sleep (collapse 0.0167 observed).
@@ -792,8 +899,8 @@ class Adaptive(BTS):
         # (measured: MNIST+wr uniform 0.8599 vs targeted 0.8450; permuted
         # uniform+slow 0.7384 vs targeted+slow 0.7163). Every documented
         # split-MNIST run has per-task sat >= 0.17 -> this floor never fires
-        # there (results stay bitwise-identical).
-        if sat <= 0.05:
+        # there in the recorded runs. This is an empirical rule, not a guarantee.
+        if sat <= floor:
             use_uniform = True
         self._decisions.append(dict(
             task=int(self.current_task),
@@ -816,9 +923,11 @@ class Adaptive(BTS):
 def make_method(cfg, model, device):
     registry = {
         "finetune": FineTune,
+        "joint": FineTune,
         "er": ExperienceReplay,
         "ewc": EWC,
         "derpp": DERpp,
+        "derpp_joint": DERppJoint,
         "uniform_sleep": UniformSleep,
         "bts": BTS,
         "adaptive": Adaptive,

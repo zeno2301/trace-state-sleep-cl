@@ -1,0 +1,7 @@
+{
+  "comparisons": [
+    {"name": "adaptive minus uniform", "a": ["results/review_cifar_budget/adaptive_split_cifar100_seed*.json"], "b": ["results/review_cifar_budget/uniform_sleep_split_cifar100_seed*.json"], "allow_difference": ["method"]},
+    {"name": "DER++ combined minus ER", "a": ["results/review_cifar_budget/derpp_joint_split_cifar100_seed*.json"], "b": ["results/review_cifar_budget/er_split_cifar100_seed*.json"], "allow_difference": ["method", "buffer_size"]},
+    {"name": "adaptive minus DER++ combined", "a": ["results/review_cifar_budget/adaptive_split_cifar100_seed*.json"], "b": ["results/review_cifar_budget/derpp_joint_split_cifar100_seed*.json"], "allow_difference": ["method", "buffer_size"]}
+  ]
+}

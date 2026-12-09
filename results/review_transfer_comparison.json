@@ -1,0 +1,72 @@
+{
+  "n": 5,
+  "seeds": [
+    100,
+    101,
+    102,
+    103,
+    104
+  ],
+  "configuration_differences": {
+    "method": {
+      "a": "adaptive",
+      "b": "uniform_sleep"
+    }
+  },
+  "pairs": [
+    {
+      "seed": 100,
+      "a_path": "results/review_transfer/adaptive_permuted_mnist_seed100.json",
+      "b_path": "results/review_transfer/uniform_sleep_permuted_mnist_seed100.json",
+      "acc_a": 0.5591833333333334,
+      "acc_b": 0.5591833333333334,
+      "difference_a_minus_b": 0.0
+    },
+    {
+      "seed": 101,
+      "a_path": "results/review_transfer/adaptive_permuted_mnist_seed101.json",
+      "b_path": "results/review_transfer/uniform_sleep_permuted_mnist_seed101.json",
+      "acc_a": 0.5589500000000001,
+      "acc_b": 0.5589500000000001,
+      "difference_a_minus_b": 0.0
+    },
+    {
+      "seed": 102,
+      "a_path": "results/review_transfer/adaptive_permuted_mnist_seed102.json",
+      "b_path": "results/review_transfer/uniform_sleep_permuted_mnist_seed102.json",
+      "acc_a": 0.5654666666666668,
+      "acc_b": 0.5654666666666668,
+      "difference_a_minus_b": 0.0
+    },
+    {
+      "seed": 103,
+      "a_path": "results/review_transfer/adaptive_permuted_mnist_seed103.json",
+      "b_path": "results/review_transfer/uniform_sleep_permuted_mnist_seed103.json",
+      "acc_a": 0.5872,
+      "acc_b": 0.5872,
+      "difference_a_minus_b": 0.0
+    },
+    {
+      "seed": 104,
+      "a_path": "results/review_transfer/adaptive_permuted_mnist_seed104.json",
+      "b_path": "results/review_transfer/uniform_sleep_permuted_mnist_seed104.json",
+      "acc_a": 0.5554666666666666,
+      "acc_b": 0.5554666666666666,
+      "difference_a_minus_b": 0.0
+    }
+  ],
+  "mean_difference": 0.0,
+  "sd_difference": 0.0,
+  "bootstrap_percentile_95_ci": [
+    0.0,
+    0.0
+  ],
+  "two_sided_exact_sign_flip_p": 1.0,
+  "notes": [
+    "Exploratory unless comparison and selection were prespecified.",
+    "Sign-flip test requires exchangeability under the null; same seed alone does not guarantee matching RNG trajectories.",
+    "CI is a percentile bootstrap over paired runs; small samples can have poor coverage.",
+    "No multiplicity adjustment; no claim of equivalence or non-inferiority follows from a nonsignificant p-value.",
+    "Recorded configuration and environment cannot establish historical code provenance; check manually."
+  ]
+}

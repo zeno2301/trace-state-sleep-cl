@@ -1,0 +1,369 @@
+{
+  "dataset": "split_cifar100",
+  "split": "validation",
+  "n_tasks": 20,
+  "groups": [
+    {
+      "method": "adaptive",
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "acc_mean": 0.01686,
+      "acc_sample_sd": 0.007851624035828512,
+      "acc_bootstrap_95_ci": [
+        0.0108,
+        0.022920000000000003
+      ],
+      "flops_mean": 2845830488064,
+      "allocated_bytes_mean": 879584,
+      "capacity_mean": 200,
+      "runs": [
+        {
+          "path": "results/review_cifar_full_preliminary/adaptive_split_cifar100_seed0.json",
+          "seed": 0,
+          "acc": 0.01,
+          "tag": "",
+          "out_dir": "results/review_cifar_full_preliminary",
+          "total_flops": 2845830488064,
+          "allocated_bytes": 879584,
+          "buffer_capacity": 200
+        },
+        {
+          "path": "results/review_cifar_full_preliminary/adaptive_split_cifar100_seed1.json",
+          "seed": 1,
+          "acc": 0.027000000000000003,
+          "tag": "",
+          "out_dir": "results/review_cifar_full_preliminary",
+          "total_flops": 2845830488064,
+          "allocated_bytes": 879584,
+          "buffer_capacity": 200
+        },
+        {
+          "path": "results/review_cifar_full_preliminary/adaptive_split_cifar100_seed2.json",
+          "seed": 2,
+          "acc": 0.014000000000000002,
+          "tag": "",
+          "out_dir": "results/review_cifar_full_preliminary",
+          "total_flops": 2845830488064,
+          "allocated_bytes": 879584,
+          "buffer_capacity": 200
+        },
+        {
+          "path": "results/review_cifar_full_preliminary/adaptive_split_cifar100_seed3.json",
+          "seed": 3,
+          "acc": 0.0233,
+          "tag": "",
+          "out_dir": "results/review_cifar_full_preliminary",
+          "total_flops": 2845830488064,
+          "allocated_bytes": 879584,
+          "buffer_capacity": 200
+        },
+        {
+          "path": "results/review_cifar_full_preliminary/adaptive_split_cifar100_seed4.json",
+          "seed": 4,
+          "acc": 0.01,
+          "tag": "",
+          "out_dir": "results/review_cifar_full_preliminary",
+          "total_flops": 2845830488064,
+          "allocated_bytes": 879584,
+          "buffer_capacity": 200
+        }
+      ]
+    },
+    {
+      "method": "derpp_joint",
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "acc_mean": 0.01132,
+      "acc_sample_sd": 0.0019677398201998143,
+      "acc_bootstrap_95_ci": [
+        0.01,
+        0.01308
+      ],
+      "flops_mean": 2475642393600,
+      "allocated_bytes_mean": 1270400,
+      "capacity_mean": 200,
+      "runs": [
+        {
+          "path": "results/review_cifar_full_preliminary/derpp_joint_split_cifar100_seed0.json",
+          "seed": 0,
+          "acc": 0.01,
+          "tag": "",
+          "out_dir": "results/review_cifar_full_preliminary",
+          "total_flops": 2475642393600,
+          "allocated_bytes": 1270400,
+          "buffer_capacity": 200
+        },
+        {
+          "path": "results/review_cifar_full_preliminary/derpp_joint_split_cifar100_seed1.json",
+          "seed": 1,
+          "acc": 0.01,
+          "tag": "",
+          "out_dir": "results/review_cifar_full_preliminary",
+          "total_flops": 2475642393600,
+          "allocated_bytes": 1270400,
+          "buffer_capacity": 200
+        },
+        {
+          "path": "results/review_cifar_full_preliminary/derpp_joint_split_cifar100_seed2.json",
+          "seed": 2,
+          "acc": 0.012199999999999999,
+          "tag": "",
+          "out_dir": "results/review_cifar_full_preliminary",
+          "total_flops": 2475642393600,
+          "allocated_bytes": 1270400,
+          "buffer_capacity": 200
+        },
+        {
+          "path": "results/review_cifar_full_preliminary/derpp_joint_split_cifar100_seed3.json",
+          "seed": 3,
+          "acc": 0.0144,
+          "tag": "",
+          "out_dir": "results/review_cifar_full_preliminary",
+          "total_flops": 2475642393600,
+          "allocated_bytes": 1270400,
+          "buffer_capacity": 200
+        },
+        {
+          "path": "results/review_cifar_full_preliminary/derpp_joint_split_cifar100_seed4.json",
+          "seed": 4,
+          "acc": 0.01,
+          "tag": "",
+          "out_dir": "results/review_cifar_full_preliminary",
+          "total_flops": 2475642393600,
+          "allocated_bytes": 1270400,
+          "buffer_capacity": 200
+        }
+      ]
+    },
+    {
+      "method": "er",
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "acc_mean": 0.010020000000000001,
+      "acc_sample_sd": 4.47213595499963e-05,
+      "acc_bootstrap_95_ci": [
+        0.01,
+        0.010060000000000001
+      ],
+      "flops_mean": 1928177664000,
+      "allocated_bytes_mean": 1230400,
+      "capacity_mean": 200,
+      "runs": [
+        {
+          "path": "results/review_cifar_full_preliminary/er_split_cifar100_seed0.json",
+          "seed": 0,
+          "acc": 0.010100000000000001,
+          "tag": "",
+          "out_dir": "results/review_cifar_full_preliminary",
+          "total_flops": 1928177664000,
+          "allocated_bytes": 1230400,
+          "buffer_capacity": 200
+        },
+        {
+          "path": "results/review_cifar_full_preliminary/er_split_cifar100_seed1.json",
+          "seed": 1,
+          "acc": 0.01,
+          "tag": "",
+          "out_dir": "results/review_cifar_full_preliminary",
+          "total_flops": 1928177664000,
+          "allocated_bytes": 1230400,
+          "buffer_capacity": 200
+        },
+        {
+          "path": "results/review_cifar_full_preliminary/er_split_cifar100_seed2.json",
+          "seed": 2,
+          "acc": 0.01,
+          "tag": "",
+          "out_dir": "results/review_cifar_full_preliminary",
+          "total_flops": 1928177664000,
+          "allocated_bytes": 1230400,
+          "buffer_capacity": 200
+        },
+        {
+          "path": "results/review_cifar_full_preliminary/er_split_cifar100_seed3.json",
+          "seed": 3,
+          "acc": 0.01,
+          "tag": "",
+          "out_dir": "results/review_cifar_full_preliminary",
+          "total_flops": 1928177664000,
+          "allocated_bytes": 1230400,
+          "buffer_capacity": 200
+        },
+        {
+          "path": "results/review_cifar_full_preliminary/er_split_cifar100_seed4.json",
+          "seed": 4,
+          "acc": 0.01,
+          "tag": "",
+          "out_dir": "results/review_cifar_full_preliminary",
+          "total_flops": 1928177664000,
+          "allocated_bytes": 1230400,
+          "buffer_capacity": 200
+        }
+      ]
+    },
+    {
+      "method": "joint",
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "acc_mean": 0.05816,
+      "acc_sample_sd": 0.008217237978785819,
+      "acc_bootstrap_95_ci": [
+        0.050960000000000005,
+        0.06382000000000002
+      ],
+      "flops_mean": 1377269760000,
+      "allocated_bytes_mean": 0,
+      "capacity_mean": 0,
+      "runs": [
+        {
+          "path": "results/review_cifar_full_preliminary/joint_split_cifar100_seed0.json",
+          "seed": 0,
+          "acc": 0.0625,
+          "tag": "",
+          "out_dir": "results/review_cifar_full_preliminary",
+          "total_flops": 1377269760000,
+          "allocated_bytes": 0,
+          "buffer_capacity": 0
+        },
+        {
+          "path": "results/review_cifar_full_preliminary/joint_split_cifar100_seed1.json",
+          "seed": 1,
+          "acc": 0.045200000000000004,
+          "tag": "",
+          "out_dir": "results/review_cifar_full_preliminary",
+          "total_flops": 1377269760000,
+          "allocated_bytes": 0,
+          "buffer_capacity": 0
+        },
+        {
+          "path": "results/review_cifar_full_preliminary/joint_split_cifar100_seed2.json",
+          "seed": 2,
+          "acc": 0.0548,
+          "tag": "",
+          "out_dir": "results/review_cifar_full_preliminary",
+          "total_flops": 1377269760000,
+          "allocated_bytes": 0,
+          "buffer_capacity": 0
+        },
+        {
+          "path": "results/review_cifar_full_preliminary/joint_split_cifar100_seed3.json",
+          "seed": 3,
+          "acc": 0.06380000000000001,
+          "tag": "",
+          "out_dir": "results/review_cifar_full_preliminary",
+          "total_flops": 1377269760000,
+          "allocated_bytes": 0,
+          "buffer_capacity": 0
+        },
+        {
+          "path": "results/review_cifar_full_preliminary/joint_split_cifar100_seed4.json",
+          "seed": 4,
+          "acc": 0.06450000000000002,
+          "tag": "",
+          "out_dir": "results/review_cifar_full_preliminary",
+          "total_flops": 1377269760000,
+          "allocated_bytes": 0,
+          "buffer_capacity": 0
+        }
+      ]
+    },
+    {
+      "method": "uniform_sleep",
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "acc_mean": 0.01686,
+      "acc_sample_sd": 0.007851624035828512,
+      "acc_bootstrap_95_ci": [
+        0.0108,
+        0.022920000000000003
+      ],
+      "flops_mean": 2802596659200,
+      "allocated_bytes_mean": 879584,
+      "capacity_mean": 200,
+      "runs": [
+        {
+          "path": "results/review_cifar_full_preliminary/uniform_sleep_split_cifar100_seed0.json",
+          "seed": 0,
+          "acc": 0.01,
+          "tag": "",
+          "out_dir": "results/review_cifar_full_preliminary",
+          "total_flops": 2802596659200,
+          "allocated_bytes": 879584,
+          "buffer_capacity": 200
+        },
+        {
+          "path": "results/review_cifar_full_preliminary/uniform_sleep_split_cifar100_seed1.json",
+          "seed": 1,
+          "acc": 0.027000000000000003,
+          "tag": "",
+          "out_dir": "results/review_cifar_full_preliminary",
+          "total_flops": 2802596659200,
+          "allocated_bytes": 879584,
+          "buffer_capacity": 200
+        },
+        {
+          "path": "results/review_cifar_full_preliminary/uniform_sleep_split_cifar100_seed2.json",
+          "seed": 2,
+          "acc": 0.014000000000000002,
+          "tag": "",
+          "out_dir": "results/review_cifar_full_preliminary",
+          "total_flops": 2802596659200,
+          "allocated_bytes": 879584,
+          "buffer_capacity": 200
+        },
+        {
+          "path": "results/review_cifar_full_preliminary/uniform_sleep_split_cifar100_seed3.json",
+          "seed": 3,
+          "acc": 0.0233,
+          "tag": "",
+          "out_dir": "results/review_cifar_full_preliminary",
+          "total_flops": 2802596659200,
+          "allocated_bytes": 879584,
+          "buffer_capacity": 200
+        },
+        {
+          "path": "results/review_cifar_full_preliminary/uniform_sleep_split_cifar100_seed4.json",
+          "seed": 4,
+          "acc": 0.01,
+          "tag": "",
+          "out_dir": "results/review_cifar_full_preliminary",
+          "total_flops": 2802596659200,
+          "allocated_bytes": 879584,
+          "buffer_capacity": 200
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Exploratory validation results, not a matched full-resource or causal comparison.",
+    "FLOPs are approximate; evaluation and several operations are excluded.",
+    "Allocated buffer tensor bytes exclude model, optimizer and other process memory.",
+    "Joint, if included, has access to all selected training data.",
+    "Bootstrap intervals are descriptive and not corrected for multiple comparisons."
+  ]
+}
