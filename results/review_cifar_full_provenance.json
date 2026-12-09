@@ -1,0 +1,40 @@
+{
+  "n_runs": 25,
+  "paths": [
+    "results/review_cifar_full_preliminary/adaptive_split_cifar100_seed0.json",
+    "results/review_cifar_full_preliminary/adaptive_split_cifar100_seed1.json",
+    "results/review_cifar_full_preliminary/adaptive_split_cifar100_seed2.json",
+    "results/review_cifar_full_preliminary/adaptive_split_cifar100_seed3.json",
+    "results/review_cifar_full_preliminary/adaptive_split_cifar100_seed4.json",
+    "results/review_cifar_full_preliminary/derpp_joint_split_cifar100_seed0.json",
+    "results/review_cifar_full_preliminary/derpp_joint_split_cifar100_seed1.json",
+    "results/review_cifar_full_preliminary/derpp_joint_split_cifar100_seed2.json",
+    "results/review_cifar_full_preliminary/derpp_joint_split_cifar100_seed3.json",
+    "results/review_cifar_full_preliminary/derpp_joint_split_cifar100_seed4.json",
+    "results/review_cifar_full_preliminary/er_split_cifar100_seed0.json",
+    "results/review_cifar_full_preliminary/er_split_cifar100_seed1.json",
+    "results/review_cifar_full_preliminary/er_split_cifar100_seed2.json",
+    "results/review_cifar_full_preliminary/er_split_cifar100_seed3.json",
+    "results/review_cifar_full_preliminary/er_split_cifar100_seed4.json",
+    "results/review_cifar_full_preliminary/joint_split_cifar100_seed0.json",
+    "results/review_cifar_full_preliminary/joint_split_cifar100_seed1.json",
+    "results/review_cifar_full_preliminary/joint_split_cifar100_seed2.json",
+    "results/review_cifar_full_preliminary/joint_split_cifar100_seed3.json",
+    "results/review_cifar_full_preliminary/joint_split_cifar100_seed4.json",
+    "results/review_cifar_full_preliminary/uniform_sleep_split_cifar100_seed0.json",
+    "results/review_cifar_full_preliminary/uniform_sleep_split_cifar100_seed1.json",
+    "results/review_cifar_full_preliminary/uniform_sleep_split_cifar100_seed2.json",
+    "results/review_cifar_full_preliminary/uniform_sleep_split_cifar100_seed3.json",
+    "results/review_cifar_full_preliminary/uniform_sleep_split_cifar100_seed4.json"
+  ],
+  "task_definition_sha256": "ebd722fc0c5377b950c6011d8cd4f72cee5a091759b52f6a5e7d2bf78bf6b4ca",
+  "split_manifest_sha256": "fb88d359ac00c1622fc512d34b3cf9c4d18a16bfd8cc28ab46a57547071f6b6a",
+  "environment_sha256": "eee7d64688ec2cb62d263706e476191f97770b922868cc51c2d02d739de14cfe",
+  "data_manifest_sha256": "6cabb202e1e4d54514d0057be8701c9959b441d91755557fda0472ac0038cf8c",
+  "notes": [
+    "Recorded metadata only: image pixels were not rehashed by this check.",
+    "The train PNG export has not been authenticated against the official train archive.",
+    "Identical split hashes do not rule out near-duplicates or earlier test-set selection.",
+    "Matching metadata does not establish equal resources or scientific validity."
+  ]
+}

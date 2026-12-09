@@ -1,0 +1,193 @@
+{
+  "cfg": {
+    "method": "derpp",
+    "ewc_lambda": 1000.0,
+    "der_alpha": 0.5,
+    "der_beta": 0.5,
+    "dataset": "split_mnist",
+    "seed": 0,
+    "out_dir": "results/review_validation",
+    "validation_fraction": 0.2,
+    "split_seed": 2026,
+    "eval_split": "validation",
+    "strict_determinism": true,
+    "epochs": 1,
+    "batch_size": 128,
+    "lr": 0.01,
+    "hidden": 64,
+    "encoder_lr_scale": 0.0,
+    "wake_replay": false,
+    "wake_replay_batch": 50,
+    "sleep_dark": 0.0,
+    "wake_dark": 0.0,
+    "dark_loss": "mse",
+    "freeze_encoder": false,
+    "buffer_size": 200,
+    "replay_batch": 50,
+    "sleep_steps": 10,
+    "sleep_lr": 0.005,
+    "sleep_batch": 128,
+    "sleep_mode": "full",
+    "score_lambda": 0.5,
+    "score_mu": 0.0,
+    "score_tau": 1.0,
+    "score_eps": 0.1,
+    "score_scope": "task",
+    "score_beta": 0.3,
+    "score_task_tau": 1.0,
+    "score_mode": "both",
+    "adaptive_theta": 0.65,
+    "adaptive_floor": 0.05,
+    "cpu": true,
+    "tag": ""
+  },
+  "acc_matrix": [
+    [
+      0.9964469009080142,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.95499407816818,
+      0.9483043837882548,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.9498618239242006,
+      0.8176178660049628,
+      0.9529307282415631,
+      0.0,
+      0.0
+    ],
+    [
+      0.9613106987761547,
+      0.8246484698097601,
+      0.8268206039076377,
+      0.964710709889208,
+      0.0
+    ],
+    [
+      0.9435452033162258,
+      0.7460711331679074,
+      0.6105683836589698,
+      0.7730816577759541,
+      0.948728813559322
+    ]
+  ],
+  "metrics": {
+    "acc": 0.8043990382956758,
+    "bwt": -0.19728158622699576,
+    "forgetting": 0.19728158622699576,
+    "plasticity": 0.9622243072772724
+  },
+  "evaluation_split": "validation",
+  "split_manifest": [
+    {
+      "train_count": 10132,
+      "validation_count": 2533,
+      "train_local_indices_sha256": "9330b9659cccddc57a362a7333b71efe76c5cd6bc8c133ac5355397939f76bf0",
+      "validation_local_indices_sha256": "47a21793e262bb02b0970595752aded5dd221fd69267951e5096f54411fd7e07"
+    },
+    {
+      "train_count": 9671,
+      "validation_count": 2418,
+      "train_local_indices_sha256": "6ecf07c3542c225d12685c091ecec64434dec8dc1ef316bea8698a4c0162810e",
+      "validation_local_indices_sha256": "cb6ef83f40b2c3bb4c2aff82d35e3fe5588c9aa271ac1c7956c0f2019f8baae8"
+    },
+    {
+      "train_count": 9011,
+      "validation_count": 2252,
+      "train_local_indices_sha256": "e15fcea23c688567e4e4b5f988375a4b74b13791ce9a8734cb5c086cd59e2397",
+      "validation_local_indices_sha256": "e4583c5d8601fff666f22fcbe9e10571e121e84e1f0b1237891a8c34c7cccfbc"
+    },
+    {
+      "train_count": 9746,
+      "validation_count": 2437,
+      "train_local_indices_sha256": "593430b60aa10d3df8b70cb453f980b708beaeba39e290bf499a056a285771e8",
+      "validation_local_indices_sha256": "96b6313ba879ddd0c56f6c3dd9d69369589673ce6588aa477ea9c763b96ebfbe"
+    },
+    {
+      "train_count": 9440,
+      "validation_count": 2360,
+      "train_local_indices_sha256": "c505b552f064967c10c0c74a54c770d6de2f129404290a854c744d9bd11b7814",
+      "validation_local_indices_sha256": "248992b651243203d79e6f4a85f60bca4740cf7a61a9bce15cee8d4f5d324d71"
+    }
+  ],
+  "environment": {
+    "python": "3.11.2 (main, Apr  8 2026, 01:58:00) [GCC 12.2.0]",
+    "platform": "Linux-6.1.158+-x86_64-with-glibc2.36",
+    "processor": "",
+    "torch": "2.2.2+cu121",
+    "torchvision": "0.17.2+cu121",
+    "numpy": "1.26.4",
+    "cuda_runtime": "12.1",
+    "cudnn": 8902,
+    "device": "cpu",
+    "gpu": null,
+    "torch_threads": 1,
+    "deterministic_algorithms": true,
+    "deterministic_warn_only": false,
+    "git_commit": "a680e62baefc0e08c11e70e422ce232c12bd4244",
+    "git_tracked_dirty": true
+  },
+  "phases": [
+    {
+      "task": 0,
+      "wake": {
+        "flops": 4656098304,
+        "wall_s": 1.042
+      },
+      "sleep": null
+    },
+    {
+      "task": 1,
+      "wake": {
+        "flops": 4438317312,
+        "wall_s": 0.981
+      },
+      "sleep": null
+    },
+    {
+      "task": 2,
+      "wake": {
+        "flops": 4138497792,
+        "wall_s": 0.935
+      },
+      "sleep": null
+    },
+    {
+      "task": 3,
+      "wake": {
+        "flops": 4479501312,
+        "wall_s": 1.001
+      },
+      "sleep": null
+    },
+    {
+      "task": 4,
+      "wake": {
+        "flops": 4329262080,
+        "wall_s": 0.954
+      },
+      "sleep": null
+    }
+  ],
+  "buffer_bytes": 319200,
+  "buffer_allocated_tensor_bytes": 319200,
+  "buffer_count": 200,
+  "buffer_capacity": 200,
+  "model_params": 55050,
+  "final_trainable_params": 55050,
+  "total_flops": 22041676800,
+  "peak_rss_mb": 498.7,
+  "peak_cuda_mb": 0.0,
+  "device": "cpu",
+  "method_extras": {
+    "der_alpha": 0.5,
+    "der_beta": 0.5
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "comparisons": [
+    {"name": "Joint: three epochs minus one", "a": ["results/review_cifar_epochs3/joint_split_cifar100_seed*.json"], "b": ["results/review_cifar_baselines/joint_split_cifar100_seed*.json"], "allow_difference": ["epochs"]},
+    {"name": "DER++ combined: three epochs minus one", "a": ["results/review_cifar_epochs3/derpp_joint_split_cifar100_seed*.json"], "b": ["results/review_cifar_baselines/derpp_joint_split_cifar100_seed*.json"], "allow_difference": ["epochs"]},
+    {"name": "Adaptive: three epochs minus one", "a": ["results/review_cifar_epochs3/adaptive_split_cifar100_seed*.json"], "b": ["results/review_cifar_baselines/adaptive_split_cifar100_seed*.json"], "allow_difference": ["epochs"]}
+  ]
+}

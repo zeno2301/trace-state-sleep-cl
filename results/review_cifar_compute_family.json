@@ -1,0 +1,6 @@
+{
+  "comparisons": [
+    {"name":"adaptive minus DER++ replay 75", "a":["results/review_cifar_budget/adaptive_split_cifar100_seed*.json"], "b":["results/review_cifar_compute/derpp_joint_split_cifar100_seed*.json"], "allow_difference":["method", "buffer_size", "replay_batch"]},
+    {"name":"DER++ replay 75 minus 50", "a":["results/review_cifar_compute/derpp_joint_split_cifar100_seed*.json"], "b":["results/review_cifar_budget/derpp_joint_split_cifar100_seed*.json"], "allow_difference":["replay_batch"]}
+  ]
+}

@@ -31,8 +31,8 @@ def plasticity(A: np.ndarray) -> float:
 
 def summarize(A: np.ndarray) -> dict:
     return {
-        "acc": round(final_accuracy(A), 4),
-        "bwt": round(backward_transfer(A), 4),
-        "forgetting": round(forgetting(A), 4),
-        "plasticity": round(plasticity(A), 4),
+        "acc": final_accuracy(A),
+        "bwt": backward_transfer(A),
+        "forgetting": forgetting(A),
+        "plasticity": plasticity(A),
     }

@@ -18,7 +18,7 @@ def main() -> None:
             continue  # skip _summary.json etc.
         m = r["metrics"]
         wall = sum(
-            p["wake"]["wall_s"] + (p["sleep"]["wall_s"] if p["sleep"] else 0.0)
+            p.get("prepare", {}).get("wall_s", 0.0) + p["wake"]["wall_s"] + (p["sleep"]["wall_s"] if p["sleep"] else 0.0)
             for p in r["phases"]
         )
         tag = r["cfg"].get("tag", "")
@@ -45,9 +45,12 @@ def main() -> None:
     print("| dataset | method | seed | ACC | BWT | Forget | Plastic | buf MB "
           "| total FLOPs | wall s |")
     print("|---|---|---|---|---|---|---|---|---|---|")
+    def fmt(value, signed=False):
+        return "n/a" if value is None else (f"{value:+.4f}" if signed else f"{value:.4f}")
+
     for ds, me, sd, acc, bwt, fg, pl, mb, fl, wt in rows:
-        print(f"| {ds} | {me} | {sd} | {acc:.4f} | {bwt:+.4f} | {fg:.4f} "
-              f"| {pl:.4f} | {mb:.3f} | {fl:.3e} | {wt:.1f} |")
+        print(f"| {ds} | {me} | {sd} | {acc:.4f} | {fmt(bwt, True)} | {fmt(fg)} "
+              f"| {fmt(pl)} | {mb:.3f} | {fl:.3e} | {wt:.1f} |")
 
 
 if __name__ == "__main__":

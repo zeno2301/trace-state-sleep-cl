@@ -32,7 +32,7 @@ def acc(pat, seed_filter=None):
 
 
 def mean_sd(vals):
-    return st.mean(vals), (st.stdev(vals) if len(vals) > 1 else 0.0)
+    return st.mean(vals), (st.stdev(vals) if len(vals) > 1 else float("nan"))
 
 
 def check(name, got, want, tol=0.0015):
@@ -114,15 +114,15 @@ def fig2():
         ax.scatter(x, y, marker=m, c=c, s=64, zorder=3,
                    label=lab if lab not in seen else None, edgecolors="black", lw=0.5)
         seen.add(lab)
-    ax.annotate("deep-gentle:\ntargeting adds noise", (0.01, u - b), xytext=(0.10, 0.055),
+    ax.annotate("wake-replay:\nobserved gain", (0.01, u - b), xytext=(0.10, 0.055),
                 arrowprops=dict(arrowstyle="->", lw=1), fontsize=9, color=GREEN)
-    ax.annotate("transition:\nbts wins", (0.637, -0.0145), xytext=(0.30, -0.045),
+    ax.annotate("transition:\nobserved gain", (0.637, -0.0145), xytext=(0.30, -0.045),
                 arrowprops=dict(arrowstyle="->", lw=1), fontsize=9, color=ORANGE)
-    ax.annotate("harsh: uniform\ndominates", (0.886, 0.1501), xytext=(0.55, 0.185),
+    ax.annotate("harsh:\nobserved gain", (0.886, 0.1501), xytext=(0.55, 0.185),
                 arrowprops=dict(arrowstyle="->", lw=1), fontsize=9, color=RED)
     ax.set_xlabel("sat10 (trace saturation after wake)")
     ax.set_ylabel("gain = ACC(uniform) − ACC(targeted)")
-    ax.set_title("Consolidation window: four regimes (Fig. 2)")
+    ax.set_title("Exploratory consolidation-window observations (Fig. 2)")
     ax.legend(loc="upper left", fontsize=8, framealpha=0.9)
     ax.set_xlim(-0.03, 1.0)
     fig.tight_layout()
@@ -175,7 +175,7 @@ def fig3():
         ax.set_xlabel("task t")
         ax.legend(fontsize=8)
         ax.grid(alpha=0.3)
-    fig.suptitle("Trace state after wake: gentle / harsh / wake-replay (Fig. 3)")
+    fig.suptitle("Trace state after wake (illustrative seed 0; Fig. 3)")
     fig.tight_layout()
     fig.savefig(f"{OUT}/fig3.png", dpi=150)
     plt.close(fig)
@@ -205,8 +205,8 @@ def fig4():
 
     fig, axes = plt.subplots(1, 2, figsize=(10.2, 4.4))
     for ax, rows, title in [
-        (axes[0], mnist, "Split-MNIST harsh (5 seeds)"),
-        (axes[1], cifar, "Split-CIFAR-100 (5 seeds)"),
+        (axes[0], mnist, "Split-MNIST harsh (legacy values)"),
+        (axes[1], cifar, "Split-CIFAR-100 (legacy values)"),
     ]:
         names = [r[0] for r in rows]
         vals = [r[1] for r in rows]
@@ -239,7 +239,7 @@ def _row(files, label):
         flops.append(d["total_flops"])
         buf.append(d["buffer_bytes"])
     return dict(label=label, acc=st.mean(vals),
-                sd=(st.stdev(vals) if len(vals) > 1 else 0.0),
+                sd=(st.stdev(vals) if len(vals) > 1 else float("nan")),
                 flops=st.mean(flops), bytes=st.mean(buf), n=len(vals))
 
 
@@ -364,7 +364,7 @@ def fig6():
         ax.text((len(rows) - 1) / 2, max(vals) * 0.5, f"Δ = {delta:+.3f}", fontsize=12,
                 ha="center", va="center", fontweight="bold", color=GREEN,
                 zorder=10, bbox=dict(fc="white", ec=GREEN, alpha=0.95, pad=4))
-    fig.suptitle("Constraint-matched + sleep-KL: our method ahead (Fig. 6)")
+    fig.suptitle("Replay configurations (legacy values; budgets differ, Fig. 6)")
     fig.tight_layout()
     fig.savefig(f"{OUT}/fig6.png", dpi=150)
     plt.close(fig)
@@ -394,11 +394,11 @@ def fig7():
         for i, v in enumerate(vals):
             ax.text(i, v + max(vals) * 0.02, f"{v:.3f}", ha="center", fontsize=9)
         for i in range(1, len(vals)):
-            ax.annotate(f"+{vals[i]-vals[i-1]:.3f}",
+            ax.annotate(f"{vals[i]-vals[i-1]:+.3f}",
                         ((i - 0.5), (vals[i] + vals[i - 1]) / 2),
                         fontsize=8.5, color=GREEN, ha="center",
                         bbox=dict(fc="white", ec="none", alpha=0.8, pad=1))
-    fig.suptitle("Latent niche: value of each step (Fig. 7)")
+    fig.suptitle("Latent replay variants: legacy values (Fig. 7)")
     fig.tight_layout()
     fig.savefig(f"{OUT}/fig7.png", dpi=150)
     plt.close(fig)

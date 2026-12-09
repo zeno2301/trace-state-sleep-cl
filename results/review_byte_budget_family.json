@@ -1,0 +1,22 @@
+{
+  "comparisons": [
+    {
+      "name": "adaptive minus uniform (equal buffer tensor ceiling)",
+      "a": ["results/review_byte_budget/adaptive_split_mnist_seed*.json"],
+      "b": ["results/review_byte_budget/uniform_sleep_split_mnist_seed*.json"],
+      "allow_difference": ["method"]
+    },
+    {
+      "name": "DER++ minus ER (equal buffer tensor ceiling)",
+      "a": ["results/review_byte_budget/derpp_split_mnist_seed*.json"],
+      "b": ["results/review_byte_budget/er_split_mnist_seed*.json"],
+      "allow_difference": ["method"]
+    },
+    {
+      "name": "adaptive minus DER++ (equal buffer tensor ceiling, unequal capacity and FLOPs)",
+      "a": ["results/review_byte_budget/adaptive_split_mnist_seed*.json"],
+      "b": ["results/review_byte_budget/derpp_split_mnist_seed*.json"],
+      "allow_difference": ["method", "buffer_size"]
+    }
+  ]
+}

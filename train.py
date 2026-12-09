@@ -12,15 +12,29 @@ def parse_args() -> argparse.Namespace:
 
     # experiment
     p.add_argument("--method", default="bts",
-                   choices=["finetune", "er", "ewc", "derpp", "uniform_sleep", "bts", "adaptive"])
+                   choices=["finetune", "joint", "er", "ewc", "derpp", "derpp_joint", "uniform_sleep", "bts", "adaptive"])
     p.add_argument("--ewc-lambda", type=float, default=1000.0)
     p.add_argument("--der-alpha", type=float, default=0.5)
     p.add_argument("--der-beta", type=float, default=0.5)
     p.add_argument("--dataset", default="split_mnist",
                    choices=["split_mnist", "permuted_mnist",
                             "split_cifar10", "split_cifar100"])
+    p.add_argument("--cifar100-png-root", default=None,
+                   help="optional third-party CIFAR-100 image export with train/test class directories")
+    p.add_argument("--cifar100-png-manifest", default=None,
+                   help="optional verifier JSON; recorded but not revalidated on each run")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--out-dir", default="results")
+    p.add_argument("--validation-fraction", type=float, default=0.0,
+                   help="stratified fraction of official training data held out for validation; 0 preserves the legacy protocol")
+    p.add_argument("--split-seed", type=int, default=2026,
+                   help="fixed seed for the train/validation split, independent of run seed")
+    p.add_argument("--task-indices", type=int, nargs="+", default=None,
+                   help="ordered zero-based original task indices to train/evaluate (e.g. prospective tasks)")
+    p.add_argument("--eval-split", choices=["validation", "test"], default="test",
+                   help="evaluate on validation during model selection; test only after selection")
+    p.add_argument("--strict-determinism", action="store_true",
+                   help="raise rather than warn on unsupported nondeterministic Torch operations")
 
     # waking phase
     p.add_argument("--epochs", type=int, default=3)
@@ -47,7 +61,9 @@ def parse_args() -> argparse.Namespace:
 
     # buffers
     p.add_argument("--buffer-size", type=int, default=500,
-                   help="raw samples for ER / latents for sleep methods")
+                   help="raw samples for ER / latents for sleep methods; overridden by --buffer-budget-bytes")
+    p.add_argument("--buffer-budget-bytes", type=int, default=None,
+                   help="maximum allocated replay-buffer tensor bytes; chooses capacity by method")
     p.add_argument("--replay-batch", type=int, default=50,
                    help="ER: replayed samples per fresh step")
 
@@ -85,11 +101,30 @@ def parse_args() -> argparse.Namespace:
                    help="health term: loss = current error; damage = error "
                         "increase since last sleep; both = sum of z-scores")
 
+    # Adaptive controller thresholds (distinct from BTS sampling floors)
+    p.add_argument("--adaptive-theta", type=float, default=0.65)
+    p.add_argument("--adaptive-floor", type=float, default=0.05)
+
     # misc
     p.add_argument("--cpu", action="store_true")
     p.add_argument("--tag", default="",
                    help="extra suffix for the results filename (e.g. scope name)")
-    return p.parse_args()
+    args = p.parse_args()
+    if args.cifar100_png_manifest is not None and args.cifar100_png_root is None:
+        p.error("--cifar100-png-manifest requires --cifar100-png-root")
+    if args.buffer_size < 1:
+        p.error("--buffer-size must be positive")
+    if args.buffer_budget_bytes is not None and args.buffer_budget_bytes < 1:
+        p.error("--buffer-budget-bytes must be positive")
+    if args.buffer_budget_bytes is not None and args.method not in ("er", "derpp", "derpp_joint", "uniform_sleep", "bts", "adaptive"):
+        p.error("--buffer-budget-bytes requires a replay-buffer method")
+    if not 0 <= args.validation_fraction < 1:
+        p.error("--validation-fraction must be in [0, 1)")
+    if args.eval_split == "validation" and args.validation_fraction == 0:
+        p.error("--eval-split validation requires a positive --validation-fraction")
+    if not 0 <= args.adaptive_floor < args.adaptive_theta <= 1:
+        p.error("adaptive thresholds must satisfy 0 <= floor < theta <= 1")
+    return args
 
 
 if __name__ == "__main__":

@@ -1,0 +1,306 @@
+{
+  "family_size": 4,
+  "adjustment": "Holm step-down",
+  "comparisons": [
+    {
+      "name": "adaptive minus uniform",
+      "n": 5,
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "configuration_differences": {
+        "method": {
+          "a": "adaptive",
+          "b": "uniform_sleep"
+        }
+      },
+      "pairs": [
+        {
+          "seed": 0,
+          "a_path": "results/review_cifar_baselines/adaptive_split_cifar100_seed0.json",
+          "b_path": "results/review_cifar_baselines/uniform_sleep_split_cifar100_seed0.json",
+          "acc_a": 0.112,
+          "acc_b": 0.112,
+          "difference_a_minus_b": 0.0
+        },
+        {
+          "seed": 1,
+          "a_path": "results/review_cifar_baselines/adaptive_split_cifar100_seed1.json",
+          "b_path": "results/review_cifar_baselines/uniform_sleep_split_cifar100_seed1.json",
+          "acc_a": 0.103,
+          "acc_b": 0.103,
+          "difference_a_minus_b": 0.0
+        },
+        {
+          "seed": 2,
+          "a_path": "results/review_cifar_baselines/adaptive_split_cifar100_seed2.json",
+          "b_path": "results/review_cifar_baselines/uniform_sleep_split_cifar100_seed2.json",
+          "acc_a": 0.1005,
+          "acc_b": 0.1005,
+          "difference_a_minus_b": 0.0
+        },
+        {
+          "seed": 3,
+          "a_path": "results/review_cifar_baselines/adaptive_split_cifar100_seed3.json",
+          "b_path": "results/review_cifar_baselines/uniform_sleep_split_cifar100_seed3.json",
+          "acc_a": 0.116,
+          "acc_b": 0.116,
+          "difference_a_minus_b": 0.0
+        },
+        {
+          "seed": 4,
+          "a_path": "results/review_cifar_baselines/adaptive_split_cifar100_seed4.json",
+          "b_path": "results/review_cifar_baselines/uniform_sleep_split_cifar100_seed4.json",
+          "acc_a": 0.068,
+          "acc_b": 0.068,
+          "difference_a_minus_b": 0.0
+        }
+      ],
+      "mean_difference": 0.0,
+      "sd_difference": 0.0,
+      "bootstrap_percentile_95_ci": [
+        0.0,
+        0.0
+      ],
+      "two_sided_exact_sign_flip_p": 1.0,
+      "notes": [
+        "Exploratory unless comparison and selection were prespecified.",
+        "Sign-flip test requires exchangeability under the null; same seed alone does not guarantee matching RNG trajectories.",
+        "CI is a percentile bootstrap over paired runs; small samples can have poor coverage.",
+        "No multiplicity adjustment; no claim of equivalence or non-inferiority follows from a nonsignificant p-value.",
+        "Recorded configuration and environment cannot establish historical code provenance; check manually."
+      ],
+      "holm_adjusted_p": 1.0
+    },
+    {
+      "name": "DER++ combined minus legacy two-step",
+      "n": 5,
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "configuration_differences": {
+        "method": {
+          "a": "derpp_joint",
+          "b": "derpp"
+        }
+      },
+      "pairs": [
+        {
+          "seed": 0,
+          "a_path": "results/review_cifar_baselines/derpp_joint_split_cifar100_seed0.json",
+          "b_path": "results/review_cifar_baselines/derpp_split_cifar100_seed0.json",
+          "acc_a": 0.05,
+          "acc_b": 0.0565,
+          "difference_a_minus_b": -0.006499999999999999
+        },
+        {
+          "seed": 1,
+          "a_path": "results/review_cifar_baselines/derpp_joint_split_cifar100_seed1.json",
+          "b_path": "results/review_cifar_baselines/derpp_split_cifar100_seed1.json",
+          "acc_a": 0.0495,
+          "acc_b": 0.048,
+          "difference_a_minus_b": 0.0015000000000000013
+        },
+        {
+          "seed": 2,
+          "a_path": "results/review_cifar_baselines/derpp_joint_split_cifar100_seed2.json",
+          "b_path": "results/review_cifar_baselines/derpp_split_cifar100_seed2.json",
+          "acc_a": 0.05,
+          "acc_b": 0.0505,
+          "difference_a_minus_b": -0.0005000000000000004
+        },
+        {
+          "seed": 3,
+          "a_path": "results/review_cifar_baselines/derpp_joint_split_cifar100_seed3.json",
+          "b_path": "results/review_cifar_baselines/derpp_split_cifar100_seed3.json",
+          "acc_a": 0.05,
+          "acc_b": 0.051,
+          "difference_a_minus_b": -0.000999999999999994
+        },
+        {
+          "seed": 4,
+          "a_path": "results/review_cifar_baselines/derpp_joint_split_cifar100_seed4.json",
+          "b_path": "results/review_cifar_baselines/derpp_split_cifar100_seed4.json",
+          "acc_a": 0.05,
+          "acc_b": 0.0425,
+          "difference_a_minus_b": 0.0075
+        }
+      ],
+      "mean_difference": 0.00020000000000000155,
+      "sd_difference": 0.005044799302251775,
+      "bootstrap_percentile_95_ci": [
+        -0.003799999999999998,
+        0.004200000000000001
+      ],
+      "two_sided_exact_sign_flip_p": 0.9375,
+      "notes": [
+        "Exploratory unless comparison and selection were prespecified.",
+        "Sign-flip test requires exchangeability under the null; same seed alone does not guarantee matching RNG trajectories.",
+        "CI is a percentile bootstrap over paired runs; small samples can have poor coverage.",
+        "No multiplicity adjustment; no claim of equivalence or non-inferiority follows from a nonsignificant p-value.",
+        "Recorded configuration and environment cannot establish historical code provenance; check manually."
+      ],
+      "holm_adjusted_p": 1.0
+    },
+    {
+      "name": "adaptive minus DER++ combined",
+      "n": 5,
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "configuration_differences": {
+        "method": {
+          "a": "adaptive",
+          "b": "derpp_joint"
+        }
+      },
+      "pairs": [
+        {
+          "seed": 0,
+          "a_path": "results/review_cifar_baselines/adaptive_split_cifar100_seed0.json",
+          "b_path": "results/review_cifar_baselines/derpp_joint_split_cifar100_seed0.json",
+          "acc_a": 0.112,
+          "acc_b": 0.05,
+          "difference_a_minus_b": 0.062
+        },
+        {
+          "seed": 1,
+          "a_path": "results/review_cifar_baselines/adaptive_split_cifar100_seed1.json",
+          "b_path": "results/review_cifar_baselines/derpp_joint_split_cifar100_seed1.json",
+          "acc_a": 0.103,
+          "acc_b": 0.0495,
+          "difference_a_minus_b": 0.05349999999999999
+        },
+        {
+          "seed": 2,
+          "a_path": "results/review_cifar_baselines/adaptive_split_cifar100_seed2.json",
+          "b_path": "results/review_cifar_baselines/derpp_joint_split_cifar100_seed2.json",
+          "acc_a": 0.1005,
+          "acc_b": 0.05,
+          "difference_a_minus_b": 0.0505
+        },
+        {
+          "seed": 3,
+          "a_path": "results/review_cifar_baselines/adaptive_split_cifar100_seed3.json",
+          "b_path": "results/review_cifar_baselines/derpp_joint_split_cifar100_seed3.json",
+          "acc_a": 0.116,
+          "acc_b": 0.05,
+          "difference_a_minus_b": 0.066
+        },
+        {
+          "seed": 4,
+          "a_path": "results/review_cifar_baselines/adaptive_split_cifar100_seed4.json",
+          "b_path": "results/review_cifar_baselines/derpp_joint_split_cifar100_seed4.json",
+          "acc_a": 0.068,
+          "acc_b": 0.05,
+          "difference_a_minus_b": 0.018000000000000002
+        }
+      ],
+      "mean_difference": 0.05,
+      "sd_difference": 0.018950593658247226,
+      "bootstrap_percentile_95_ci": [
+        0.0339,
+        0.0621
+      ],
+      "two_sided_exact_sign_flip_p": 0.0625,
+      "notes": [
+        "Exploratory unless comparison and selection were prespecified.",
+        "Sign-flip test requires exchangeability under the null; same seed alone does not guarantee matching RNG trajectories.",
+        "CI is a percentile bootstrap over paired runs; small samples can have poor coverage.",
+        "No multiplicity adjustment; no claim of equivalence or non-inferiority follows from a nonsignificant p-value.",
+        "Recorded configuration and environment cannot establish historical code provenance; check manually."
+      ],
+      "holm_adjusted_p": 0.25
+    },
+    {
+      "name": "joint minus DER++ combined",
+      "n": 5,
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "configuration_differences": {
+        "method": {
+          "a": "joint",
+          "b": "derpp_joint"
+        }
+      },
+      "pairs": [
+        {
+          "seed": 0,
+          "a_path": "results/review_cifar_baselines/joint_split_cifar100_seed0.json",
+          "b_path": "results/review_cifar_baselines/derpp_joint_split_cifar100_seed0.json",
+          "acc_a": 0.1225,
+          "acc_b": 0.05,
+          "difference_a_minus_b": 0.0725
+        },
+        {
+          "seed": 1,
+          "a_path": "results/review_cifar_baselines/joint_split_cifar100_seed1.json",
+          "b_path": "results/review_cifar_baselines/derpp_joint_split_cifar100_seed1.json",
+          "acc_a": 0.088,
+          "acc_b": 0.0495,
+          "difference_a_minus_b": 0.03849999999999999
+        },
+        {
+          "seed": 2,
+          "a_path": "results/review_cifar_baselines/joint_split_cifar100_seed2.json",
+          "b_path": "results/review_cifar_baselines/derpp_joint_split_cifar100_seed2.json",
+          "acc_a": 0.10800000000000001,
+          "acc_b": 0.05,
+          "difference_a_minus_b": 0.05800000000000001
+        },
+        {
+          "seed": 3,
+          "a_path": "results/review_cifar_baselines/joint_split_cifar100_seed3.json",
+          "b_path": "results/review_cifar_baselines/derpp_joint_split_cifar100_seed3.json",
+          "acc_a": 0.061,
+          "acc_b": 0.05,
+          "difference_a_minus_b": 0.010999999999999996
+        },
+        {
+          "seed": 4,
+          "a_path": "results/review_cifar_baselines/joint_split_cifar100_seed4.json",
+          "b_path": "results/review_cifar_baselines/derpp_joint_split_cifar100_seed4.json",
+          "acc_a": 0.07050000000000001,
+          "acc_b": 0.05,
+          "difference_a_minus_b": 0.020500000000000004
+        }
+      ],
+      "mean_difference": 0.0401,
+      "sd_difference": 0.02551323186113433,
+      "bootstrap_percentile_95_ci": [
+        0.0203,
+        0.059899999999999995
+      ],
+      "two_sided_exact_sign_flip_p": 0.0625,
+      "notes": [
+        "Exploratory unless comparison and selection were prespecified.",
+        "Sign-flip test requires exchangeability under the null; same seed alone does not guarantee matching RNG trajectories.",
+        "CI is a percentile bootstrap over paired runs; small samples can have poor coverage.",
+        "No multiplicity adjustment; no claim of equivalence or non-inferiority follows from a nonsignificant p-value.",
+        "Recorded configuration and environment cannot establish historical code provenance; check manually."
+      ],
+      "holm_adjusted_p": 0.25
+    }
+  ],
+  "notes": [
+    "Family must be declared before confirmatory analysis; correction does not repair selection bias or invalid assumptions.",
+    "Each result is a paired two-sided sign-flip test, assuming exchangeability; bootstrap intervals are not multiplicity-adjusted."
+  ]
+}
